@@ -1,0 +1,619 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "岗位管理";
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>岗位管理 - 系统设置</title>
+    <!-- 引入Layui CSS -->
+    <link rel="stylesheet" href="/lib/layui2.9.14/css/layui.css">
+    <!-- 引入Layui JS -->
+    <script src="~/lib/layui2.9.14/layui.js"></script>
+    <style>
+        .container {
+            padding: 15px;
+        }
+
+        .layui-card {
+            margin-bottom: 15px;
+        }
+
+        .search-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .search-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .layui-table th, .layui-table td {
+            text-align: center;
+        }
+
+        .status-enabled {
+            color: #009688;
+        }
+
+        .status-disabled {
+            color: #666;
+        }
+
+        .position-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .position-card {
+            border: 1px solid #e6e6e6;
+            border-radius: 4px;
+            padding: 15px;
+            background-color: #fff;
+            transition: all 0.3s;
+        }
+
+            .position-card:hover {
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+                border-color: #1E9FFF;
+            }
+
+        .position-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #e6e6e6;
+        }
+
+        .position-card-title {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .position-card-type {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .type-tech {
+            background-color: #e8f4fd;
+            color: #1E9FFF;
+        }
+
+        .type-admin {
+            background-color: #f0f9eb;
+            color: #009688;
+        }
+
+        .type-manager {
+            background-color: #fff7e8;
+            color: #FFB800;
+        }
+
+        .position-card-body {
+            margin-bottom: 15px;
+        }
+
+        .position-card-item {
+            display: flex;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .position-card-label {
+            flex: 0 0 80px;
+            color: #666;
+        }
+
+        .position-card-content {
+            flex: 1;
+        }
+
+        .position-card-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 5px;
+        }
+
+        .add-position-card {
+            border: 2px dashed #e6e6e6;
+            border-radius: 4px;
+            padding: 15px;
+            background-color: #fafafa;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 200px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+            .add-position-card:hover {
+                border-color: #1E9FFF;
+                background-color: #f0f7ff;
+            }
+
+        .add-position-icon {
+            font-size: 30px;
+            color: #ccc;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        .add-position-card:hover .add-position-icon {
+            color: #1E9FFF;
+        }
+
+        .add-position-text {
+            color: #999;
+            transition: all 0.3s;
+        }
+
+        .add-position-card:hover .add-position-text {
+            color: #1E9FFF;
+        }
+
+        .view-switch {
+            margin-bottom: 15px;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 页面标题 -->
+        <div class="layui-card">
+            <div class="layui-card-header">
+                <h2>岗位管理</h2>
+            </div>
+            <div class="layui-card-body">
+                <p>管理各岗位信息，包括岗位名称、所属部门、岗位等级等</p>
+            </div>
+        </div>
+
+        <!-- 搜索和操作栏 -->
+        <div class="search-bar">
+            <div class="search-group">
+                <div class="layui-input-inline">
+                    <input type="text" name="keyword" placeholder="搜索岗位名称" autocomplete="off" class="layui-input">
+                </div>
+                <div class="layui-input-inline">
+                    <select name="department">
+                        <option value="">所有部门</option>
+                        <option value="DEP001">软件工程系</option>
+                        <option value="DEP002">网络工程系</option>
+                        <option value="DEP003">人工智能系</option>
+                    </select>
+                </div>
+                <div class="layui-input-inline">
+                    <select name="type">
+                        <option value="">所有类型</option>
+                        <option value="tech">技术岗</option>
+                        <option value="manager">管理岗</option>
+                        <option value="admin">行政岗</option>
+                    </select>
+                </div>
+                <button class="layui-btn layui-btn-normal" data-type="search">
+                    <i class="layui-icon layui-icon-search"></i> 搜索
+                </button>
+                <button class="layui-btn layui-btn-primary" data-type="reset">
+                    <i class="layui-icon layui-icon-refresh"></i> 重置
+                </button>
+            </div>
+            <button class="layui-btn layui-btn-danger" data-type="add">
+                <i class="layui-icon layui-icon-add-1"></i> 新增岗位
+            </button>
+        </div>
+
+        <!-- 视图切换 -->
+        <div class="view-switch">
+            <button class="layui-btn layui-btn-normal layui-btn-sm" data-type="card-view">
+                <i class="layui-icon layui-icon-grid"></i> 卡片视图
+            </button>
+            <button class="layui-btn layui-btn-primary layui-btn-sm" data-type="list-view">
+                <i class="layui-icon layui-icon-list"></i> 列表视图
+            </button>
+        </div>
+
+        <!-- 岗位卡片列表 -->
+        <div class="position-cards">
+            <!-- 岗位卡片1 -->
+            <div class="position-card">
+                <div class="position-card-header">
+                    <div class="position-card-title">高级软件工程师</div>
+                    <div class="position-card-type type-tech">技术岗</div>
+                </div>
+                <div class="position-card-body">
+                    <div class="position-card-item">
+                        <div class="position-card-label">所属部门：</div>
+                        <div class="position-card-content">计算机学院 - 软件工程系</div>
+                    </div>
+                    <div class="position-card-item">
+                        <div class="position-card-label">岗位等级：</div>
+                        <div class="position-card-content">P6</div>
+                    </div>
+                    <div class="position-card-item">
+                        <div class="position-card-label">人员编制：</div>
+                        <div class="position-card-content">8人（现有6人）</div>
+                    </div>
+                    <div class="position-card-item">
+                        <div class="position-card-label">状态：</div>
+                        <div class="position-card-content status-enabled">启用</div>
+                    </div>
+                </div>
+                <div class="position-card-footer">
+                    <button class="layui-btn layui-btn-xs" data-type="view">查看</button>
+                    <button class="layui-btn layui-btn-xs layui-btn-normal" data-type="edit">编辑</button>
+                    <button class="layui-btn layui-btn-xs layui-btn-danger" data-type="delete">删除</button>
+                </div>
+            </div>
+
+            <!-- 岗位卡片2 -->
+            <div class="position-card">
+                <div class="position-card-header">
+                    <div class="position-card-title">网络安全工程师</div>
+                    <div class="position-card-type type-tech">技术岗</div>
+                </div>
+                <div class="position-card-body">
+                    <div class="position-card-item">
+                        <div class="position-card-label">所属部门：</div>
+                        <div class="position-card-content">计算机学院 - 网络工程系</div>
+                    </div>
+                    <div class="position-card-item">
+                        <div class="position-card-label">岗位等级：</div>
+                        <div class="position-card-content">P5</div>
+                    </div>
+                    <div class="position-card-item">
+                        <div class="position-card-label">人员编制：</div>
+                        <div class="position-card-content">5人（现有3人）</div>
+                    </div>
+                    <div class="position-card-item">
+                        <div class="position-card-label">状态：</div>
+                        <div class="position-card-content status-enabled">启用</div>
+                    </div>
+                </div>
+                <div class="position-card-footer">
+                    <button class="layui-btn layui-btn-xs" data-type="view">查看</button>
+                    <button class="layui-btn layui-btn-xs layui-btn-normal" data-type="edit">编辑</button>
+                    <button class="layui-btn layui-btn-xs layui-btn-danger" data-type="delete">删除</button>
+                </div>
+            </div>
+
+            <!-- 岗位卡片3 -->
+            <div class="position-card">
+                <div class="position-card-header">
+                    <div class="position-card-title">AI算法研究员</div>
+                    <div class="position-card-type type-tech">技术岗</div>
+                </div>
+                <div class="position-card-body">
+                    <div class="position-card-item">
+                        <div class="position-card-label">所属部门：</div>
+                        <div class="position-card-content">计算机学院 - 人工智能系</div>
+                    </div>
+                    <div class="position-card-item">
+                        <div class="position-card-label">岗位等级：</div>
+                        <div class="position-card-content">P7</div>
+                    </div>
+                    <div class="position-card-item">
+                        <div class="position-card-label">人员编制：</div>
+                        <div class="position-card-content">4人（现有2人）</div>
+                    </div>
+                    <div class="position-card-item">
+                        <div class="position-card-label">状态：</div>
+                        <div class="position-card-content status-enabled">启用</div>
+                    </div>
+                </div>
+                <div class="position-card-footer">
+                    <button class="layui-btn layui-btn-xs" data-type="view">查看</button>
+                    <button class="layui-btn layui-btn-xs layui-btn-normal" data-type="edit">编辑</button>
+                    <button class="layui-btn layui-btn-xs layui-btn-danger" data-type="delete">删除</button>
+                </div>
+            </div>
+
+            <!-- 岗位卡片4 -->
+            <div class="position-card">
+                <div class="position-card-header">
+                    <div class="position-card-title">系主任</div>
+                    <div class="position-card-type type-manager">管理岗</div>
+                </div>
+                <div class="position-card-body">
+                    <div class="position-card-item">
+                        <div class="position-card-label">所属部门：</div>
+                        <div class="position-card-content">计算机学院 - 软件工程系</div>
+                    </div>
+                    <div class="position-card-item">
+                        <div class="position-card-label">岗位等级：</div>
+                        <div class="position-card-content">M3</div>
+                    </div>
+                    <div class="position-card-item">
+                        <div class="position-card-label">人员编制：</div>
+                        <div class="position-card-content">1人（现有1人）</div>
+                    </div>
+                    <div class="position-card-item">
+                        <div class="position-card-label">状态：</div>
+                        <div class="position-card-content status-enabled">启用</div>
+                    </div>
+                </div>
+                <div class="position-card-footer">
+                    <button class="layui-btn layui-btn-xs" data-type="view">查看</button>
+                    <button class="layui-btn layui-btn-xs layui-btn-normal" data-type="edit">编辑</button>
+                    <button class="layui-btn layui-btn-xs layui-btn-danger" data-type="delete">删除</button>
+                </div>
+            </div>
+
+            <!-- 新增岗位卡片 -->
+            <div class="add-position-card" data-type="add">
+                <div class="add-position-icon layui-icon layui-icon-add-1"></div>
+                <div class="add-position-text">新增岗位</div>
+            </div>
+        </div>
+
+        <!-- 分页 -->
+        <div class="layui-card" style="margin-top: 15px;">
+            <div class="layui-card-body">
+                <div id="pagination" style="text-align: right;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增/编辑岗位弹窗 -->
+    <div id="positionModal" style="display: none;">
+        <form class="layui-form" lay-filter="positionForm">
+            <input type="hidden" name="id">
+            <div class="layui-form-item">
+                <label class="layui-form-label">岗位名称</label>
+                <div class="layui-input-block">
+                    <input type="text" name="name" required lay-verify="required" placeholder="请输入岗位名称" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">所属部门</label>
+                <div class="layui-input-block">
+                    <select name="departmentId" required lay-verify="required">
+                        <option value="">请选择部门</option>
+                        <option value="DEP001">计算机学院 - 软件工程系</option>
+                        <option value="DEP002">计算机学院 - 网络工程系</option>
+                        <option value="DEP003">计算机学院 - 人工智能系</option>
+                    </select>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">岗位类型</label>
+                <div class="layui-input-block">
+                    <select name="type" required lay-verify="required">
+                        <option value="tech">技术岗</option>
+                        <option value="manager">管理岗</option>
+                        <option value="admin">行政岗</option>
+                    </select>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">岗位等级</label>
+                <div class="layui-input-block">
+                    <input type="text" name="level" required lay-verify="required" placeholder="如：P6、M3" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">人员编制</label>
+                <div class="layui-input-block">
+                    <input type="number" name="quota" required lay-verify="required|number" min="1" placeholder="请输入人员编制数量" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">状态</label>
+                <div class="layui-input-block">
+                    <select name="status" required lay-verify="required">
+                        <option value="1">启用</option>
+                        <option value="0">未启用</option>
+                    </select>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">岗位职责</label>
+                <div class="layui-input-block">
+                    <textarea name="responsibilities" placeholder="请输入岗位职责描述" class="layui-textarea"></textarea>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <div class="layui-input-block">
+                    <button class="layui-btn" lay-submit lay-filter="savePosition">保存</button>
+                    <button type="button" class="layui-btn layui-btn-primary" id="closeModal">取消</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        layui.use(['element', 'form', 'laypage', 'layer'], function() {
+          var element = layui.element;
+          var form = layui.form;
+          var laypage = layui.laypage;
+          var layer = layui.layer;
+
+          // 渲染分页
+          laypage.render({
+            elem: 'pagination'
+            ,count: 15 // 数据总数
+            ,limit: 4 // 每页显示条数
+            ,limits: [4, 8, 12]
+            ,layout: ['prev', 'page', 'next', 'count', 'limit', 'skip']
+            ,jump: function(obj, first) {
+              //obj包含了当前分页的所有参数
+              console.log('当前页: '+ obj.curr);
+              console.log('当前每页条数: '+ obj.limit);
+
+              //首次不执行
+              if(!first){
+                //执行实际分页查询
+              }
+            }
+          });
+
+          // 新增按钮点击事件
+          document.querySelectorAll('[data-type="add"]').forEach(btn => {
+            btn.addEventListener('click', function() {
+              // 清空表单
+              form.val('positionForm', {
+                "id": "",
+                "name": "",
+                "departmentId": "",
+                "type": "tech",
+                "level": "",
+                "quota": 1,
+                "status": "1",
+                "responsibilities": ""
+              });
+
+              // 打开弹窗
+              layer.open({
+                type: 1,
+                title: '新增岗位',
+                content: document.getElementById('positionModal'),
+                area: ['500px', 'auto'],
+                shade: 0.3
+              });
+            });
+          });
+
+          // 编辑按钮点击事件
+          document.querySelectorAll('[data-type="edit"]').forEach(btn => {
+            btn.addEventListener('click', function() {
+              // 获取当前卡片数据
+              var card = this.closest('.position-card');
+              var title = card.querySelector('.position-card-title').innerText;
+              var department = card.querySelector('.position-card-item:nth-child(1) .position-card-content').innerText;
+              var level = card.querySelector('.position-card-item:nth-child(2) .position-card-content').innerText;
+              var typeEl = card.querySelector('.position-card-type');
+              var type = 'tech';
+
+              if (typeEl.classList.contains('type-manager')) {
+                type = 'manager';
+              } else if (typeEl.classList.contains('type-admin')) {
+                type = 'admin';
+              }
+
+              // 转换部门名称为ID
+              var departmentId = '';
+              switch(department) {
+                case '计算机学院 - 软件工程系': departmentId = 'DEP001'; break;
+                case '计算机学院 - 网络工程系': departmentId = 'DEP002'; break;
+                case '计算机学院 - 人工智能系': departmentId = 'DEP003'; break;
+              }
+
+              // 填充表单
+              form.val('positionForm', {
+                "id": "", // 实际应用中应从数据中获取
+                "name": title,
+                "departmentId": departmentId,
+                "type": type,
+                "level": level,
+                "quota": 1, // 实际应用中应从数据中获取
+                "status": "1",
+                "responsibilities": ""
+              });
+
+              // 打开弹窗
+              layer.open({
+                type: 1,
+                title: `编辑岗位 - ${title}`,
+                content: document.getElementById('positionModal'),
+                area: ['500px', 'auto'],
+                shade: 0.3
+              });
+            });
+          });
+
+          // 查看按钮点击事件
+          document.querySelectorAll('[data-type="view"]').forEach(btn => {
+            btn.addEventListener('click', function() {
+              var title = this.closest('.position-card').querySelector('.position-card-title').innerText;
+              layer.alert(`查看岗位详情：${title}`, {
+                title: '岗位详情'
+              });
+            });
+          });
+
+          // 删除按钮点击事件
+          document.querySelectorAll('[data-type="delete"]').forEach(btn => {
+            btn.addEventListener('click', function() {
+              var title = this.closest('.position-card').querySelector('.position-card-title').innerText;
+
+              layer.confirm(`确定要删除岗位"${title}"吗？`, {
+                title: '删除确认',
+                btn: ['确定', '取消']
+              }, function(index) {
+                // 执行删除操作
+                layer.close(index);
+                layer.msg('删除成功', {icon: 1});
+              });
+            });
+          });
+
+          // 关闭弹窗
+          document.getElementById('closeModal').addEventListener('click', function() {
+            layer.closeAll('page');
+          });
+
+          // 保存表单
+          form.on('submit(savePosition)', function(data) {
+            console.log('保存数据:', data.field);
+
+            // 模拟保存操作
+            layer.closeAll('page');
+            layer.msg('保存成功', {icon: 1});
+            return false;
+          });
+
+          // 搜索按钮
+          document.querySelector('[data-type="search"]').addEventListener('click', function() {
+            var keyword = document.querySelector('input[name="keyword"]').value;
+            var department = document.querySelector('select[name="department"]').value;
+            var type = document.querySelector('select[name="type"]').value;
+            layer.msg(`搜索关键词: ${keyword}, 部门: ${department}, 类型: ${type}`, {icon: 0});
+          });
+
+          // 重置按钮
+          document.querySelector('[data-type="reset"]').addEventListener('click', function() {
+            document.querySelector('input[name="keyword"]').value = '';
+            document.querySelector('select[name="department"]').value = '';
+            document.querySelector('select[name="type"]').value = '';
+            form.render('select'); // 重新渲染下拉框
+          });
+
+          // 视图切换
+          document.querySelector('[data-type="card-view"]').addEventListener('click', function() {
+            this.classList.remove('layui-btn-primary');
+            this.classList.add('layui-btn-normal');
+            document.querySelector('[data-type="list-view"]').classList.remove('layui-btn-normal');
+            document.querySelector('[data-type="list-view"]').classList.add('layui-btn-primary');
+            document.querySelector('.position-cards').style.display = 'grid';
+            layer.msg('已切换到卡片视图', {icon: 0});
+          });
+
+          document.querySelector('[data-type="list-view"]').addEventListener('click', function() {
+            this.classList.remove('layui-btn-primary');
+            this.classList.add('layui-btn-normal');
+            document.querySelector('[data-type="card-view"]').classList.remove('layui-btn-normal');
+            document.querySelector('[data-type="card-view"]').classList.add('layui-btn-primary');
+            document.querySelector('.position-cards').style.display = 'none';
+            layer.msg('已切换到列表视图', {icon: 0});
+            // 实际应用中应该显示表格
+          });
+        });
+    </script>
+</body>
+</html>

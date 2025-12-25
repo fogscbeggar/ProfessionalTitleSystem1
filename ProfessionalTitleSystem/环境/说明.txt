@@ -1,0 +1,11 @@
+﻿开发环境：
+layui前端框架
+fontawesome图标库
+Visual Studio 2022+.NET9.0+SqlServer2014以上版本
+MVC+Core2.3+EF框架
+数据库使用SQLServer2014以上版本，使用bak文件还原。
+
+网站登录用户名：9527，密码：123456
+
+
+

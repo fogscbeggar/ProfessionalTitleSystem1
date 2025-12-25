@@ -1,0 +1,876 @@
+﻿@using ProfessionalTitleSystem.Tools;
+@model WorkList;
+@{
+    Layout = null;
+    if (Model == null)
+    {
+        return;
+    }
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑工作经历</title>
+    <!-- 引入Layui CSS -->
+    <link rel="stylesheet" href="~/lib/layui2.9.14/css/layui.css">
+    <!-- 引入Font Awesome -->
+    <link rel="stylesheet" href="~/lib/fontawesome4.7.0/css/font-awesome.min.css">
+
+    <style>
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 5px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: #1E9FFF;
+            color: #fff;
+            padding: 15px 20px;
+        }
+
+            .header h2 {
+                margin: 0;
+                font-size: 18px;
+                font-weight: normal;
+            }
+
+        .form-content {
+            padding: 20px 50px;
+        }
+
+        .layui-form-item {
+            margin-bottom: 15px;
+        }
+
+        .layui-form-label {
+            width: 100px;
+        }
+
+        .layui-input-block {
+            margin-left: 130px;
+        }
+
+        /* 工作经历项样式 */
+        .work-item {
+            border: 1px solid #e6e6e6;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 20px;
+            position: relative;
+            background-color: #fdfdfd;
+        }
+
+        .work-header {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #e6e6e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .work-title {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .work-tools {
+            display: flex;
+            gap: 10px;
+        }
+
+        .remove-btn {
+            color: #FF5722;
+            cursor: pointer;
+        }
+
+        .clone-btn {
+            color: #009688;
+            cursor: pointer;
+        }
+
+            .remove-btn:hover, .clone-btn:hover {
+                opacity: 0.8;
+            }
+
+        /* 上传区域样式 */
+        .upload-area {
+            border: 1px dashed #ccc;
+            padding: 20px;
+            text-align: center;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+            .upload-area:hover {
+                border-color: #1E9FFF;
+                background-color: #f5f9ff;
+            }
+
+        .upload-icon {
+            font-size: 30px;
+            color: #ccc;
+            margin-bottom: 5px;
+        }
+
+        .upload-text {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .action-bar {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            text-align: center;
+            background-color: #f9f9f9;
+        }
+
+        .add-btn {
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .existing-file {
+            margin-bottom: 10px;
+            padding: 8px;
+            background-color: #f0f7ff;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            color: #1E9FFF;
+        }
+
+        .file-remove {
+            color: #FF5722;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        @@media screen and (max-width: 768px) {
+            .layui-form-label
+
+        {
+            width: 80px;
+        }
+
+        .layui-input-block {
+            margin-left: 110px;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 表单内容区 -->
+        <div class="form-content">
+            <form class="layui-form" lay-filter="workForm">
+                <div id="workContainer">
+                    <!-- 工作经历项 1 (已存在的数据) -->
+                    <div class="work-item" data-index="0">
+                        <div class="work-header">
+                            <div class="work-title">工作经历 #1</div>
+                            <div class="work-tools">
+                                <i class="fa fa-clone clone-btn" title="复制"></i>
+                                <i class="fa fa-trash-o remove-btn" title="删除"></i>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">公司名称</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="work[0][company]" lay-verify="required"
+                                       placeholder="请输入公司/单位名称" autocomplete="off" class="layui-input" value="科技创新有限公司">
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">所在部门</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="work[0][department]"
+                                       placeholder="请输入所在部门" autocomplete="off" class="layui-input" value="研发部">
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">担任职位</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="work[0][position]" lay-verify="required"
+                                       placeholder="请输入担任职位" autocomplete="off" class="layui-input" value="软件工程师">
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">工作时间</label>
+                            <div class="layui-input-block">
+                                <div class="layui-input-inline" style="width: 45%;">
+                                    <input type="text" name="work[0][startDate]" lay-verify="required"
+                                           placeholder="开始日期" class="layui-input start-date" value="2020年03月">
+                                </div>
+                                <div style="display: inline-block; width: 10%; text-align: center;">至</div>
+                                <div class="layui-input-inline" style="width: 45%;">
+                                    <input type="text" name="work[0][endDate]" lay-verify="required"
+                                           placeholder="结束日期" class="layui-input end-date" value="至今">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">工作描述</label>
+                            <div class="layui-input-block">
+                                <textarea name="work[0][description]" lay-verify="required"
+                                          placeholder="请描述主要工作内容和职责" class="layui-textarea" rows="4">负责公司核心产品的前端开发工作，参与需求分析、技术方案设计和代码实现；与后端开发人员协作，完成接口对接和功能开发；优化前端性能，提升用户体验；指导初级开发人员开展工作。</textarea>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">工作成果</label>
+                            <div class="layui-input-block">
+                                <textarea name="work[0][achievements]"
+                                          placeholder="请描述主要工作成果（可选）" class="layui-textarea" rows="3">1. 主导完成公司管理系统重构，页面加载速度提升60%
+2. 设计并实现了可复用的UI组件库，提高团队开发效率30%
+3. 优化移动端适配方案，用户满意度提升25%</textarea>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">证明文件</label>
+                            <div class="layui-input-block">
+                                <!-- 已存在的文件 -->
+                                <div class="existing-file">
+                                    <div class="file-info">
+                                        <i class="fa fa-file-pdf-o"></i>
+                                        <span>在职证明.pdf</span>
+                                    </div>
+                                    <button type="button" class="layui-btn layui-btn-danger layui-btn-xs file-remove" data-index="0" data-file="work1">
+                                        <i class="fa fa-trash-o"></i> 删除
+                                    </button>
+                                </div>
+
+                                <div class="existing-file">
+                                    <div class="file-info">
+                                        <i class="fa fa-file-image-o"></i>
+                                        <span>工作证照片.jpg</span>
+                                    </div>
+                                    <button type="button" class="layui-btn layui-btn-danger layui-btn-xs file-remove" data-index="0" data-file="work2">
+                                        <i class="fa fa-trash-o"></i> 删除
+                                    </button>
+                                </div>
+
+                                <!-- 上传新文件区域 -->
+                                <div class="upload-area" data-index="0">
+                                    <div class="upload-icon">
+                                        <i class="fa fa-cloud-upload"></i>
+                                    </div>
+                                    <div class="upload-text">点击上传新的证明文件或拖拽至此处</div>
+                                    <input type="file" accept=".jpg,.jpeg,.png,.pdf" style="display: none;" data-index="0">
+                                </div>
+                                <div class="layui-upload-list" data-index="0"></div>
+                                <div class="layui-form-mid layui-word-aux">
+                                    支持JPG、PNG、PDF格式，单个文件不超过5MB
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 工作经历项 2 (已存在的数据) -->
+                    <div class="work-item" data-index="1">
+                        <div class="work-header">
+                            <div class="work-title">工作经历 #2</div>
+                            <div class="work-tools">
+                                <i class="fa fa-clone clone-btn" title="复制"></i>
+                                <i class="fa fa-trash-o remove-btn" title="删除"></i>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">公司名称</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="work[1][company]" lay-verify="required"
+                                       placeholder="请输入公司/单位名称" autocomplete="off" class="layui-input" value="网络技术有限公司">
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">所在部门</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="work[1][department]"
+                                       placeholder="请输入所在部门" autocomplete="off" class="layui-input" value="技术部">
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">担任职位</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="work[1][position]" lay-verify="required"
+                                       placeholder="请输入担任职位" autocomplete="off" class="layui-input" value="前端开发工程师">
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">工作时间</label>
+                            <div class="layui-input-block">
+                                <div class="layui-input-inline" style="width: 45%;">
+                                    <input type="text" name="work[1][startDate]" lay-verify="required"
+                                           placeholder="开始日期" class="layui-input start-date" value="2017年07月">
+                                </div>
+                                <div style="display: inline-block; width: 10%; text-align: center;">至</div>
+                                <div class="layui-input-inline" style="width: 45%;">
+                                    <input type="text" name="work[1][endDate]" lay-verify="required"
+                                           placeholder="结束日期" class="layui-input end-date" value="2020年02月">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">工作描述</label>
+                            <div class="layui-input-block">
+                                <textarea name="work[1][description]" lay-verify="required"
+                                          placeholder="请描述主要工作内容和职责" class="layui-textarea" rows="4">负责企业官网和电商平台的前端开发与维护；根据设计稿实现页面布局和交互效果；解决不同浏览器兼容性问题；参与前端技术选型和技术文档编写。</textarea>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">工作成果</label>
+                            <div class="layui-input-block">
+                                <textarea name="work[1][achievements]"
+                                          placeholder="请描述主要工作成果（可选）" class="layui-textarea" rows="3">1. 独立完成3个企业官网建设，按时交付率100%
+2. 优化电商平台前端架构，减少代码冗余40%
+3. 实现响应式布局方案，适配移动端访问</textarea>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">证明文件</label>
+                            <div class="layui-input-block">
+                                <!-- 已存在的文件 -->
+                                <div class="existing-file">
+                                    <div class="file-info">
+                                        <i class="fa fa-file-pdf-o"></i>
+                                        <span>离职证明.pdf</span>
+                                    </div>
+                                    <button type="button" class="layui-btn layui-btn-danger layui-btn-xs file-remove" data-index="1" data-file="work3">
+                                        <i class="fa fa-trash-o"></i> 删除
+                                    </button>
+                                </div>
+
+                                <!-- 上传新文件区域 -->
+                                <div class="upload-area" data-index="1">
+                                    <div class="upload-icon">
+                                        <i class="fa fa-cloud-upload"></i>
+                                    </div>
+                                    <div class="upload-text">点击上传新的证明文件或拖拽至此处</div>
+                                    <input type="file" accept=".jpg,.jpeg,.png,.pdf" style="display: none;" data-index="1">
+                                </div>
+                                <div class="layui-upload-list" data-index="1"></div>
+                                <div class="layui-form-mid layui-word-aux">
+                                    支持JPG、PNG、PDF格式，单个文件不超过5MB
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 添加更多按钮 -->
+                <button type="button" class="layui-btn layui-btn-primary add-btn" id="addMoreBtn">
+                    <i class="fa fa-plus"></i> 添加更多工作经历
+                </button>
+            </form>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="action-bar">
+            <button class="layui-btn layui-btn-primary" id="backBtn"><i class="fa fa-arrow-left"></i> 返回</button>
+            <button class="layui-btn layui-btn-danger" id="deleteBtn"><i class="fa fa-trash-o"></i> 删除选中</button>
+            <button class="layui-btn" id="saveBtn"><i class="fa fa-save"></i> 保存修改</button>
+        </div>
+    </div>
+
+    <!-- 引入Layui JS -->
+    <script src="~/lib/layui2.9.14/layui.js"></script>
+
+    <script>
+        // 初始化Layui模块
+        layui.use(['element', 'layer', 'form', 'laydate'], function() {
+          var element = layui.element;
+          var layer = layui.layer;
+          var form = layui.form;
+          var laydate = layui.laydate;
+
+          // 初始化日期选择器
+          function initDatePickers() {
+            // 开始日期
+            document.querySelectorAll('.start-date').forEach(function(elem) {
+              if (!elem.getAttribute('lay-init')) {
+                laydate.render({
+                  elem: elem,
+                  format: 'yyyy年MM月'
+                });
+                elem.setAttribute('lay-init', 'true');
+              }
+            });
+
+            // 结束日期
+            document.querySelectorAll('.end-date').forEach(function(elem) {
+              if (!elem.getAttribute('lay-init')) {
+                laydate.render({
+                  elem: elem,
+                  format: 'yyyy年MM月',
+                  trigger: 'click'
+                });
+                elem.setAttribute('lay-init', 'true');
+              }
+            });
+          }
+
+          // 初始化日期选择器
+          initDatePickers();
+
+          // 添加更多工作经历
+          document.getElementById('addMoreBtn').addEventListener('click', function() {
+            var container = document.getElementById('workContainer');
+            var items = container.querySelectorAll('.work-item');
+            var newIndex = items.length;
+
+            // 克隆最后一个工作经历作为新项
+            var lastItem = items[items.length - 1];
+            var newItem = lastItem.cloneNode(true);
+
+            // 更新新项的索引和标题
+            newItem.setAttribute('data-index', newIndex);
+            newItem.querySelector('.work-title').textContent = '工作经历 #' + (newIndex + 1);
+
+            // 更新表单字段的name属性
+            newItem.querySelectorAll('input, select, textarea').forEach(function(input) {
+              var name = input.getAttribute('name');
+              if (name) {
+                var oldIndex = lastItem.getAttribute('data-index');
+                input.setAttribute('name', name.replace(`[${oldIndex}]`, `[${newIndex}]`));
+                // 清空输入值（新添加的项）
+                if (input.type !== 'file') {
+                  input.value = '';
+                } else {
+                  input.value = '';
+                }
+                // 移除初始化标记，以便重新初始化日期选择器
+                input.removeAttribute('lay-init');
+              }
+            });
+
+            // 移除已存在的文件
+            newItem.querySelectorAll('.existing-file').forEach(function(el) {
+              el.remove();
+            });
+
+            // 更新上传区域的索引
+            newItem.querySelectorAll('.upload-area, input[type="file"], .layui-upload-list').forEach(function(el) {
+              el.setAttribute('data-index', newIndex);
+            });
+
+            // 清空上传预览
+            newItem.querySelectorAll('.layui-upload-list').forEach(function(el) {
+              el.innerHTML = '';
+            });
+
+            // 添加到容器
+            container.appendChild(newItem);
+
+            // 初始化新项的日期选择器
+            initDatePickers();
+
+            // 重新渲染表单元素
+            form.render();
+
+            // 为新项绑定上传事件
+            bindUploadEvents(newItem.querySelector('.upload-area'));
+
+            // 为新项绑定删除和复制事件
+            bindItemEvents(newItem);
+
+            // 为新项的文件删除按钮绑定事件
+            bindFileRemoveEvents(newItem);
+          });
+
+          // 绑定工作经历项的事件
+          function bindItemEvents(item) {
+            // 删除工作经历
+            var removeBtn = item.querySelector('.remove-btn');
+            removeBtn.addEventListener('click', function() {
+              var container = document.getElementById('workContainer');
+              var items = container.querySelectorAll('.work-item');
+
+              // 至少保留一个工作经历
+              if (items.length <= 1) {
+                layer.msg('至少保留一条工作经历', {icon: 2});
+                return;
+              }
+
+              layer.confirm('确定要删除这条工作经历吗？', function(index) {
+                // 移除当前项
+                item.remove();
+                layer.close(index);
+
+                // 重新编号剩余项
+                renumberItems();
+              });
+            });
+
+            // 复制工作经历
+            var cloneBtn = item.querySelector('.clone-btn');
+            cloneBtn.addEventListener('click', function() {
+              var container = document.getElementById('workContainer');
+              var items = container.querySelectorAll('.work-item');
+              var newIndex = items.length;
+
+              // 克隆当前项
+              var newItem = item.cloneNode(true);
+
+              // 更新新项的索引和标题
+              newItem.setAttribute('data-index', newIndex);
+              newItem.querySelector('.work-title').textContent = '工作经历 #' + (newIndex + 1);
+
+              // 更新表单字段的name属性
+              newItem.querySelectorAll('input, select, textarea').forEach(function(input) {
+                var name = input.getAttribute('name');
+                if (name) {
+                  var oldIndex = item.getAttribute('data-index');
+                  input.setAttribute('name', name.replace(`[${oldIndex}]`, `[${newIndex}]`));
+                  // 清空文件输入
+                  if (input.type === 'file') {
+                    input.value = '';
+                  }
+                  // 移除初始化标记，以便重新初始化日期选择器
+                  input.removeAttribute('lay-init');
+                }
+              });
+
+              // 移除已存在的文件
+              newItem.querySelectorAll('.existing-file').forEach(function(el) {
+                el.remove();
+              });
+
+              // 更新上传区域的索引
+              newItem.querySelectorAll('.upload-area, input[type="file"], .layui-upload-list').forEach(function(el) {
+                el.setAttribute('data-index', newIndex);
+              });
+
+              // 清空上传预览
+              newItem.querySelectorAll('.layui-upload-list').forEach(function(el) {
+                el.innerHTML = '';
+              });
+
+              // 添加到容器
+              container.appendChild(newItem);
+
+              // 初始化新项的日期选择器
+              initDatePickers();
+
+              // 重新渲染表单元素
+              form.render();
+
+              // 为新项绑定上传事件
+              bindUploadEvents(newItem.querySelector('.upload-area'));
+
+              // 为新项绑定删除和复制事件
+              bindItemEvents(newItem);
+
+              // 为新项的文件删除按钮绑定事件
+              bindFileRemoveEvents(newItem);
+            });
+          }
+
+          // 为所有初始工作经历项绑定事件
+          document.querySelectorAll('.work-item').forEach(function(item) {
+            bindItemEvents(item);
+          });
+
+          // 绑定文件删除事件
+          function bindFileRemoveEvents(container) {
+            container.querySelectorAll('.file-remove').forEach(function(btn) {
+              btn.addEventListener('click', function() {
+                var fileIndex = this.getAttribute('data-index');
+                var fileId = this.getAttribute('data-file');
+
+                layer.confirm('确定要删除这个文件吗？', function(index) {
+                  // 移除文件元素
+                  this.closest('.existing-file').remove();
+                  layer.close(index);
+
+                  // 在实际应用中，这里应该向后端发送请求删除服务器上的文件
+                  console.log(`删除文件: ${fileId} 索引: ${fileIndex}`);
+                }.bind(this));
+              });
+            });
+          }
+
+          // 为初始文件删除按钮绑定事件
+          bindFileRemoveEvents(document);
+
+          // 重新编号工作经历项
+          function renumberItems() {
+            var container = document.getElementById('workContainer');
+            var items = container.querySelectorAll('.work-item');
+
+            items.forEach(function(item, index) {
+              // 更新索引属性
+              item.setAttribute('data-index', index);
+
+              // 更新标题
+              item.querySelector('.work-title').textContent = '工作经历 #' + (index + 1);
+
+              // 更新表单字段的name属性
+              item.querySelectorAll('input, select, textarea').forEach(function(input) {
+                var name = input.getAttribute('name');
+                if (name) {
+                  input.setAttribute('name', name.replace(/\[\d+\]/, `[${index}]`));
+                }
+              });
+
+              // 更新上传区域和文件的索引
+              item.querySelectorAll('.upload-area, input[type="file"], .layui-upload-list, .file-remove').forEach(function(el) {
+                el.setAttribute('data-index', index);
+              });
+            });
+          }
+
+          // 绑定上传事件
+          function bindUploadEvents(uploadArea) {
+            var index = uploadArea.getAttribute('data-index');
+            var fileInput = uploadArea.querySelector('input[type="file"]');
+            var previewContainer = uploadArea.parentElement.querySelector('.layui-upload-list');
+
+            // 点击上传区域触发文件选择
+            uploadArea.addEventListener('click', function(e) {
+              if (e.target.tagName !== 'INPUT') {
+                fileInput.click();
+              }
+            });
+
+            // 文件选择变化事件
+            fileInput.addEventListener('change', function() {
+              if (this.files && this.files[0]) {
+                var file = this.files[0];
+
+                // 检查文件大小
+                if (file.size > 5 * 1024 * 1024) {
+                  layer.msg('文件大小不能超过5MB', {icon: 2});
+                  return;
+                }
+
+                // 检查文件类型
+                var allowedTypes = ['image/jpeg', 'image/png', 'application/pdf'];
+                if (!allowedTypes.includes(file.type)) {
+                  layer.msg('请选择JPG、PNG或PDF格式的文件', {icon: 2});
+                  return;
+                }
+
+                // 预览文件
+                if (file.type.startsWith('image/')) {
+                  // 图片预览
+                  var reader = new FileReader();
+                  reader.onload = function(e) {
+                    previewContainer.innerHTML = `
+                      <div class="layui-upload-list">
+                        <img class="layui-upload-img" src="${e.target.result}" style="max-width: 300px; max-height: 200px;">
+                        <div class="layui-progress layui-progress-big" lay-filter="upload${index}Progress" lay-showpercent="yes">
+                          <div class="layui-progress-bar" lay-percent="100%"></div>
+                        </div>
+                        <button class="layui-btn layui-btn-danger layui-btn-xs" onclick="removePreview(${index})">
+                          <i class="fa fa-trash-o"></i> 删除
+                        </button>
+                      </div>
+                    `;
+                    element.render('progress');
+                  }
+                  reader.readAsDataURL(file);
+                } else {
+                  // PDF文件显示图标
+                  previewContainer.innerHTML = `
+                    <div class="layui-upload-list">
+                      <div style="text-align: center; padding: 20px 0;">
+                        <i class="fa fa-file-pdf-o" style="font-size: 50px; color: #FF5722;"></i>
+                        <p style="margin-top: 10px;">${file.name}</p>
+                      </div>
+                      <div class="layui-progress layui-progress-big" lay-filter="upload${index}Progress" lay-showpercent="yes">
+                        <div class="layui-progress-bar" lay-percent="100%"></div>
+                      </div>
+                      <button class="layui-btn layui-btn-danger layui-btn-xs" onclick="removePreview(${index})">
+                        <i class="fa fa-trash-o"></i> 删除
+                      </button>
+                    </div>
+                  `;
+                  element.render('progress');
+                }
+
+                // 模拟上传进度
+                simulateUpload(`upload${index}Progress`);
+              }
+            });
+
+            // 拖拽功能
+            uploadArea.addEventListener('dragover', function(e) {
+              e.preventDefault();
+              uploadArea.style.borderColor = '#1E9FFF';
+              uploadArea.style.backgroundColor = '#f5f9ff';
+            });
+
+            uploadArea.addEventListener('dragleave', function() {
+              uploadArea.style.borderColor = '#ccc';
+              uploadArea.style.backgroundColor = '';
+            });
+
+            uploadArea.addEventListener('drop', function(e) {
+              e.preventDefault();
+              uploadArea.style.borderColor = '#ccc';
+              uploadArea.style.backgroundColor = '';
+
+              if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                // 将拖拽的文件赋值给文件输入框
+                var dataTransfer = new DataTransfer();
+                dataTransfer.items.add(e.dataTransfer.files[0]);
+                fileInput.files = dataTransfer.files;
+
+                // 触发change事件
+                var event = new Event('change');
+                fileInput.dispatchEvent(event);
+              }
+            });
+          }
+
+          // 为所有初始上传区域绑定事件
+          document.querySelectorAll('.upload-area').forEach(function(area) {
+            bindUploadEvents(area);
+          });
+
+          // 模拟上传进度
+          function simulateUpload(progressFilter) {
+            var progress = 0;
+            var interval = setInterval(function() {
+              progress += 10;
+              element.progress(progressFilter, progress + '%');
+              if (progress >= 100) {
+                clearInterval(interval);
+              }
+            }, 200);
+          }
+
+          // 移除预览文件
+          window.removePreview = function(index) {
+            var previewContainer = document.querySelector(`.layui-upload-list[data-index="${index}"]`);
+            var fileInput = document.querySelector(`input[type="file"][data-index="${index}"]`);
+
+            if (previewContainer) previewContainer.innerHTML = '';
+            if (fileInput) fileInput.value = '';
+          }
+
+          // 验证所有工作经历
+          function validateAllWorks() {
+            var isValid = true;
+            var items = document.querySelectorAll('.work-item');
+
+            items.forEach(function(item) {
+              // 验证必填字段
+              item.querySelectorAll('[lay-verify="required"]').forEach(function(input) {
+                if (!input.value.trim()) {
+                  isValid = false;
+                  // 高亮显示错误字段
+                  input.classList.add('layui-form-danger');
+                  setTimeout(function() {
+                    input.classList.remove('layui-form-danger');
+                  }, 2000);
+                }
+              });
+            });
+
+            return isValid;
+          }
+
+          // 返回按钮事件
+          document.getElementById('backBtn').addEventListener('click', function() {
+            // 在实际应用中，这里会返回预览页面
+            layer.confirm('确定要返回吗？未保存的修改将会丢失', function(index) {
+              layer.close(index);
+              layer.msg('返回工作经历预览', {icon: 1});
+              // window.location.href = 'work-experience-preview.html';
+            });
+          });
+
+          // 删除选中按钮事件
+          document.getElementById('deleteBtn').addEventListener('click', function() {
+            var items = document.querySelectorAll('.work-item');
+
+            if (items.length <= 1) {
+              layer.msg('至少保留一条工作经历', {icon: 2});
+              return;
+            }
+
+            layer.confirm('确定要删除所有选中的工作经历吗？', function(index) {
+              // 在实际应用中，这里会删除选中的项
+              // 本示例简化处理，删除最后一项
+              if (items.length > 1) {
+                items[items.length - 1].remove();
+                renumberItems();
+              }
+
+              layer.close(index);
+              layer.msg('已删除选中的工作经历', {icon: 1});
+            });
+          });
+
+          // 保存按钮事件
+          document.getElementById('saveBtn').addEventListener('click', function() {
+            // 验证所有工作经历
+            if (!validateAllWorks()) {
+              layer.msg('请完善所有必填信息', {icon: 2});
+              return;
+            }
+
+            // 收集表单数据（实际应用中可以发送到服务器）
+            var formData = new FormData();
+
+            // 添加工作经历数据
+            var items = document.querySelectorAll('.work-item');
+            items.forEach(function(item) {
+              // 添加文本字段
+              item.querySelectorAll('input:not([type="file"]), select, textarea').forEach(function(input) {
+                formData.append(input.name, input.value);
+              });
+
+              // 添加文件
+              var fileInput = item.querySelector('input[type="file"]');
+              if (fileInput.files && fileInput.files[0]) {
+                formData.append(fileInput.name, fileInput.files[0]);
+              }
+
+              // 记录需要删除的文件ID
+              // 实际应用中需要处理
+            });
+
+            // 模拟保存成功
+            layer.load(2);
+            setTimeout(function() {
+              layer.closeAll('loading');
+              layer.msg('工作经历修改已保存', {icon: 1});
+              // 实际应用中可以跳转到预览页面
+              // window.location.href = 'work-experience-preview.html';
+            }, 1500);
+          });
+        });
+    </script>
+</body>
+</html>
+

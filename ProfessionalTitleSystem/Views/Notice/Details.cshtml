@@ -1,0 +1,57 @@
+@model ProfessionalTitleSystem.Models.NoticeList
+
+@{
+    ViewData["Title"] = "公告详情";
+}
+
+<div class="layui-layout layui-layout-admin">
+    <div class="layui-header">
+        <div class="layui-logo">公告管理系统</div>
+        <ul class="layui-nav layui-layout-left">
+            <li class="layui-nav-item">
+                <a href="@Url.Action("Index")">公告列表</a>
+            </li>
+            <li class="layui-nav-item layui-this">
+                <a href="javascript:;">公告详情</a>
+            </li>
+        </ul>
+    </div>
+    
+    <div class="layui-body" style="padding: 15px;">
+        <div class="layui-card">
+            <div class="layui-card-header">
+                <div style="font-size: 18px; font-weight: bold;">@Model.NoticeTitle</div>
+                <div style="margin-top: 10px; color: #666;">
+                    @if (Model.IsTop)
+                    {
+                        <span class="layui-badge layui-bg-red">置顶</span>
+                    }
+                    @if (Model.IsPublished)
+                    {
+                        <span class="layui-badge layui-bg-green">已发布</span>
+                    }
+                    else
+                    {
+                        <span class="layui-badge layui-bg-gray">未发布</span>
+                    }
+                    <span style="margin-left: 10px;">发布时间：@(Model.PubDate.HasValue? Model.PubDate.Value.ToString("yyyy-MM-dd HH:mm") : "未发布")</span>
+                </div>
+            </div>
+            <div class="layui-card-body" style="padding: 30px; line-height: 1.8;">
+                @Html.Raw(Model.NoticeContent.Replace(Environment.NewLine, "<br />"))
+            </div>
+            <div class="layui-card-footer" style="text-align: center;">
+                <a href="@Url.Action("Edit", new { id = Model.NoticeId })" class="layui-btn layui-btn-normal">
+                    <i class="layui-icon layui-icon-edit"></i> 编辑
+                </a>
+                <a href="@Url.Action("Index")" class="layui-btn layui-btn-primary">
+                    <i class="layui-icon layui-icon-return"></i> 返回列表
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/layui2.9.14/layui.js"></script>
+}

@@ -1,0 +1,1712 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>职称审核管理系统 - 全屏模式</title>
+    <link rel="stylesheet" href="~/lib/layui/css/layui.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            background-color: #f5f5f5;
+            overflow: hidden;
+        }
+
+        .fullscreen-container {
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        /* 顶部导航栏 */
+        .top-header {
+            background: linear-gradient(135deg, #1e9fff 0%, #009688 100%);
+            color: white;
+            padding: 0 20px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            margin-right: 20px;
+        }
+
+        .applicant-info-bar {
+            font-size: 14px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .applicant-info-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .info-label {
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .progress-info {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        /* 主内容区域 */
+        .main-content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            padding: 15px;
+            gap: 15px;
+        }
+        /* 左侧内容区域 */
+        .left-content {
+            flex: 1;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .content-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e6e6e6;
+            background-color: #fafafa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .content-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .content-tabs {
+            display: flex;
+            background-color: #f8f8f8;
+            border-bottom: 1px solid #e6e6e6;
+            flex-shrink: 0;
+        }
+
+        .tab-item {
+            padding: 12px 25px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s;
+            border-right: 1px solid #e6e6e6;
+            position: relative;
+        }
+
+            .tab-item:hover {
+                background-color: #f0f0f0;
+            }
+
+            .tab-item.active {
+                background-color: #fff;
+                color: #1e9fff;
+                font-weight: bold;
+            }
+
+                .tab-item.active::after {
+                    content: '';
+                    position: absolute;
+                    bottom: -1px;
+                    left: 0;
+                    width: 100%;
+                    height: 3px;
+                    background-color: #1e9fff;
+                }
+
+        .tab-badge {
+            display: inline-block;
+            background-color: #6c757d;
+            color: white;
+            font-size: 12px;
+            padding: 1px 5px;
+            border-radius: 10px;
+            margin-left: 5px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        .content-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+            .content-section.active {
+                display: block;
+            }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #1e9fff;
+        }
+
+        .content-item {
+            margin-bottom: 20px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #1e9fff;
+            transition: all 0.3s;
+        }
+
+            .content-item:hover {
+                box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            }
+
+        .item-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+            .item-title i {
+                margin-right: 8px;
+                color: #1e9fff;
+            }
+
+        .item-desc {
+            color: #666;
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .item-attachment {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .attachment-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .attachment-images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .attachment-img {
+            width: 100px;
+            height: 70px;
+            border-radius: 4px;
+            object-fit: cover;
+            cursor: pointer;
+            border: 1px solid #ddd;
+            transition: all 0.3s;
+        }
+
+            .attachment-img:hover {
+                transform: scale(1.05);
+                box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            }
+        /* 右侧审核区域 */
+        .right-content {
+            width: 520px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .audit-header {
+            padding: 15px 20px;
+            background-color: #5a6268;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .audit-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .audit-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border: 1px solid #e6e6e6;
+            transition: all 0.3s;
+            display: none;
+        }
+
+            .audit-section.active {
+                display: block;
+            }
+
+        .audit-section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .audit-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .audit-status-pending {
+            background-color: #6c757d;
+            color: #fff;
+        }
+
+        .audit-status-approved {
+            background-color: #28a745;
+            color: #fff;
+        }
+
+        .audit-status-rejected {
+            background-color: #dc3545;
+            color: #fff;
+        }
+
+        .audit-status-return {
+            background-color: #ffc107;
+            color: #212529;
+        }
+
+        .audit-opinion-box {
+            margin-bottom: 15px;
+        }
+
+        .audit-opinion-label {
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .audit-opinion-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e6e6e6;
+            border-radius: 6px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 100px;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            transition: all 0.3s;
+        }
+
+            .audit-opinion-input:focus {
+                outline: none;
+                border-color: #5a6268;
+                box-shadow: 0 0 0 2px rgba(90, 98, 104, 0.1);
+            }
+
+        .audit-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .audit-action-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+            .audit-action-btn:hover {
+                opacity: 0.9;
+                transform: translateY(-2px);
+                box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+            }
+
+        .btn-approve {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-reject {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-return {
+            background-color: #ffc107;
+            color: #212529;
+        }
+
+        .final-audit {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e6e6e6;
+        }
+
+        .final-audit-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        /* 图片查看器 */
+        .image-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .image-viewer-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+        }
+
+            .image-viewer-content img {
+                max-width: 100%;
+                max-height: 90vh;
+                display: block;
+                border-radius: 4px;
+            }
+
+        .image-viewer-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            background-color: rgba(0, 0, 0, 0.5);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-viewer-title {
+            color: white;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 16px;
+        }
+        /* 动画效果 */
+        @@keyframes fadeIn {
+            from
+
+        {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        }
+        @@keyframes pulse {
+            0%
+
+        {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.05);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+
+        }
+        /* 响应式调整 */
+        @@media (max-width: 1200px) {
+            .right-content
+
+        {
+            width: 450px;
+        }
+
+        }
+        @@media (max-width: 992px) {
+            .main-content
+
+        {
+            flex-direction: column;
+        }
+
+        .right-content {
+            width: 100%;
+            height: 50%;
+        }
+
+        }
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: #a1a1a1;
+            }
+        /* 工具提示 */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+            .tooltip .tooltip-text {
+                visibility: hidden;
+                width: 200px;
+                background-color: #333;
+                color: #fff;
+                text-align: center;
+                border-radius: 6px;
+                padding: 8px;
+                position: absolute;
+                z-index: 1;
+                bottom: 125%;
+                left: 50%;
+                transform: translateX(-50%);
+                opacity: 0;
+                transition: opacity 0.3s;
+                font-size: 12px;
+                font-weight: normal;
+            }
+
+            .tooltip:hover .tooltip-text {
+                visibility: visible;
+                opacity: 1;
+            }
+    </style>
+</head>
+<body>
+    <div class="fullscreen-container">
+        <!-- 顶部导航栏 -->
+        <div class="top-header">
+            <div class="header-left">
+                <div class="logo">职称审核管理系统</div>
+                <div class="applicant-info-bar">
+                    <div class="applicant-info-item">
+                        <span class="info-label">申请人：</span>
+                        <span>张晓明</span>
+                    </div>
+                    <div class="applicant-info-item">
+                        <span class="info-label">申请职称：</span>
+                        <span>高级工程师</span>
+                    </div>
+                    <div class="applicant-info-item">
+                        <span class="info-label">申请时间：</span>
+                        <span>2023-10-15</span>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="progress-info">
+                    审核进度：<span id="header-progress">0%</span>
+                </div>
+                <button class="layui-btn layui-btn-sm layui-btn-primary" id="btn-fullscreen">
+                    <i class="layui-icon">&#xe66d;</i> 全屏
+                </button>
+            </div>
+        </div>
+
+        <!-- 主内容区域 -->
+        <div class="main-content">
+            <!-- 左侧内容区域 -->
+            <div class="left-content">
+                <div class="content-header">
+                    <div class="content-title">申请材料详情</div>
+                    <div style="font-size: 14px; color: #666;">请仔细审核以下申请材料</div>
+                </div>
+
+                <div class="content-tabs">
+                    <div class="tab-item active" data-tab="basic">
+                        基本信息
+                        <span class="tab-badge" id="badge-basic">待审</span>
+                    </div>
+                    <div class="tab-item" data-tab="education">
+                        学历学位
+                        <span class="tab-badge" id="badge-education">待审</span>
+                    </div>
+                    <div class="tab-item" data-tab="work">
+                        工作经历
+                        <span class="tab-badge" id="badge-work">待审</span>
+                    </div>
+                    <div class="tab-item" data-tab="achievement">
+                        业绩成果
+                        <span class="tab-badge" id="badge-achievement">待审</span>
+                    </div>
+                    <div class="tab-item" data-tab="paper">
+                        论文著作
+                        <span class="tab-badge" id="badge-paper">待审</span>
+                    </div>
+                    <div class="tab-item" data-tab="certificate">
+                        资质证书
+                        <span class="tab-badge" id="badge-certificate">待审</span>
+                    </div>
+                </div>
+
+                <div class="content-body">
+                    <!-- 基本信息 -->
+                    <div class="content-section active" id="basic-content">
+                        <div class="section-title">基本信息</div>
+
+                        <div class="content-item">
+                            <div class="item-title">
+                                <i class="layui-icon">&#xe66f;</i> 个人信息
+                            </div>
+                            <div class="item-desc"><strong>姓名：</strong>张晓明</div>
+                            <div class="item-desc"><strong>性别：</strong>男</div>
+                            <div class="item-desc"><strong>出生日期：</strong>1988年5月12日</div>
+                            <div class="item-desc"><strong>民族：</strong>汉族</div>
+                            <div class="item-desc"><strong>政治面貌：</strong>中共党员</div>
+                            <div class="item-desc"><strong>联系电话：</strong>13800138000</div>
+                            <div class="item-desc"><strong>电子邮箱：</strong>zhangxiaoming@example.com</div>
+                            <div class="item-attachment">
+                                <div class="attachment-title">附件材料：</div>
+                                <div class="attachment-images">
+                                    <img src="https://via.placeholder.com/100x70/1E9FFF/FFFFFF?text=身份证正面"
+                                         class="attachment-img"
+                                         data-img="id-front"
+                                         title="身份证正面">
+                                    <img src="https://via.placeholder.com/100x70/1E9FFF/FFFFFF?text=身份证反面"
+                                         class="attachment-img"
+                                         data-img="id-back"
+                                         title="身份证反面">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="content-item">
+                            <div class="item-title">
+                                <i class="layui-icon">&#xe857;</i> 现任职务
+                            </div>
+                            <div class="item-desc"><strong>工作单位：</strong>XX科技有限公司</div>
+                            <div class="item-desc"><strong>所属部门：</strong>技术研发部</div>
+                            <div class="item-desc"><strong>现任职务：</strong>技术经理</div>
+                            <div class="item-desc"><strong>入职时间：</strong>2015年8月</div>
+                            <div class="item-desc"><strong>现职称：</strong>工程师（中级）</div>
+                            <div class="item-desc"><strong>岗位职责：</strong>负责项目技术架构设计、团队技术指导、技术难题攻关、技术团队管理等工作。</div>
+                            <div class="item-attachment">
+                                <div class="attachment-title">附件材料：</div>
+                                <div class="attachment-images">
+                                    <img src="https://via.placeholder.com/100x70/009688/FFFFFF?text=职务证明"
+                                         class="attachment-img"
+                                         data-img="position-cert"
+                                         title="职务证明">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="content-item">
+                            <div class="item-title">
+                                <i class="layui-icon">&#xe663;</i> 自我评价
+                            </div>
+                            <div class="item-desc">
+                                本人具有扎实的专业理论基础和丰富的项目实践经验，能够独立完成复杂系统的设计与开发。
+                                在团队中发挥核心骨干作用，带领团队完成多个重要项目。工作认真负责，具备良好的沟通协调能力和团队协作精神。
+                                持续学习新技术，不断提升自身专业能力。熟悉软件工程开发流程，具备较强的项目管理能力。
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 学历学位 -->
+                    <div class="content-section" id="education-content">
+                        <div class="section-title">学历学位</div>
+
+                        <div class="content-item">
+                            <div class="item-title">
+                                <i class="layui-icon">&#xe66e;</i> 最高学历
+                            </div>
+                            <div class="item-desc"><strong>学历：</strong>硕士研究生</div>
+                            <div class="item-desc"><strong>学位：</strong>工学硕士</div>
+                            <div class="item-desc"><strong>毕业院校：</strong>清华大学</div>
+                            <div class="item-desc"><strong>所学专业：</strong>计算机科学与技术</div>
+                            <div class="item-desc"><strong>毕业时间：</strong>2012年7月</div>
+                            <div class="item-desc"><strong>学制：</strong>3年</div>
+                            <div class="item-attachment">
+                                <div class="attachment-title">附件材料：</div>
+                                <div class="attachment-images">
+                                    <img src="https://via.placeholder.com/100x70/009688/FFFFFF?text=学位证书"
+                                         class="attachment-img"
+                                         data-img="degree-cert"
+                                         title="学位证书">
+                                    <img src="https://via.placeholder.com/100x70/009688/FFFFFF?text=学历证书"
+                                         class="attachment-img"
+                                         data-img="education-cert"
+                                         title="学历证书">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="content-item">
+                            <div class="item-title">
+                                <i class="layui-icon">&#xe66e;</i> 其他学历
+                            </div>
+                            <div class="item-desc"><strong>学历：</strong>本科</div>
+                            <div class="item-desc"><strong>学位：</strong>工学学士</div>
+                            <div class="item-desc"><strong>毕业院校：</strong>北京大学</div>
+                            <div class="item-desc"><strong>所学专业：</strong>软件工程</div>
+                            <div class="item-desc"><strong>毕业时间：</strong>2009年7月</div>
+                            <div class="item-desc"><strong>学制：</strong>4年</div>
+                        </div>
+
+                        <div class="content-item">
+                            <div class="item-title">
+                                <i class="layui-icon">&#xe654;</i> 继续教育
+                            </div>
+                            <div class="item-desc"><strong>2020年：</strong>人工智能高级研修班（120学时）</div>
+                            <div class="item-desc"><strong>2021年：</strong>云计算与大数据技术培训（80学时）</div>
+                            <div class="item-desc"><strong>2022年：</strong>项目管理PMP认证培训（60学时）</div>
+                            <div class="item-attachment">
+                                <div class="attachment-title">附件材料：</div>
+                                <div class="attachment-images">
+                                    <img src="https://via.placeholder.com/100x70/FFB800/FFFFFF?text=培训证书1"
+                                         class="attachment-img"
+                                         data-img="training-cert1"
+                                         title="培训证书1">
+                                    <img src="https://via.placeholder.com/100x70/FFB800/FFFFFF?text=培训证书2"
+                                         class="attachment-img"
+                                         data-img="training-cert2"
+                                         title="培训证书2">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 工作经历 -->
+                    <div class="content-section" id="work-content">
+                        <div class="section-title">工作经历</div>
+
+                        <div class="content-item">
+                            <div class="item-title">
+                                <i class="layui-icon">&#xe770;</i> 总工作年限
+                            </div>
+                            <div class="item-desc"><strong>累计工作年限：</strong>11年（2012年7月至今）</div>
+                            <div class="item-desc"><strong>本专业工作年限：</strong>8年</div>
+                            <div class="item-desc"><strong>现岗位工作年限：</strong>5年</div>
+                            <div class="item-attachment">
+                                <div class="attachment-title">附件材料：</div>
+                                <div class="attachment-images">
+                                    <img src="https://via.placeholder.com/100x70/5FB878/FFFFFF?text=工作年限证明"
+                                         class="attachment-img"
+                                         data-img="work-years-cert"
+                                         title="工作年限证明">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="content-item">
+                            <div class="item-title">
+                                <i class="layui-icon">&#xe857;</i> 现单位工作经历
+                            </div>
+                            <div class="item-desc"><strong>工作单位：</strong>XX科技有限公司</div>
+                            <div class="item-desc"><strong>所属部门：</strong>技术研发部</div>
+                            <div class="item-desc"><strong>工作时间：</strong>2015年8月至今</div>
+                            <div class="item-desc"><strong>担任职务：</strong>工程师（2015-2018）→ 高级工程师（2018-2020）→ 技术经理（2020至今）</div>
+                            <div class="item-desc"><strong>主要工作内容：</strong>负责公司核心产品的技术架构设计，带领技术团队完成项目开发，解决技术难题，技术团队建设与管理。</div>
+                        </div>
+
+                        <div class="content-item">
+                            <div class="item-title">
+                                <i class="layui-icon">&#xe857;</i> 以往工作经历
+                            </div>
+                            <div class="item-desc"><strong>工作单位：</strong>YY软件有限公司</div>
+                            <div class="item-desc"><strong>担任职务：</strong>软件开发工程师</div>
+                            <div class="item-desc"><strong>工作时间：</strong>2012年7月-2015年7月（3年）</div>
+                            <div class="item-desc"><strong>主要工作内容：</strong>参与企业ERP系统开发，负责财务模块、库存管理模块的设计与实现，参与系统测试与部署。</div>
+                        </div>
+                    </div>
+
+                    <!-- 业绩成果 -->
+                    <div class="content-section" id="achievement-content">
+                        <div class="section-title">业绩成果</div>
+
+                        <div class="content-item">
+                            <div class="item-title">
+                                <i class="layui-icon">&#xe60a;</i> 主要项目业绩
+                            </div>
+                            <div class="item-desc"><strong>1. 智能安防监控系统（2020-2021，项目负责人）</strong></div>
+                            <div class="item-desc">项目规模：500万元 | 应用情况：已在3个城市部署，服务50+企事业单位</div>
+                            <div class="item-desc">项目简介：基于深度学习的智能视频分析系统，实现人脸识别、行为分析、异常检测等功能。</div>
+
+                            <div class="item-desc" style="margin-top: 15px;"><strong>2. 企业云办公平台（2021-2022，核心架构师）</strong></div>
+                            <div class="item-desc">项目规模：300万元 | 用户数：5000+ | 日活跃用户：2000+</div>
+                            <div class="item-desc">项目简介：基于微服务架构的企业级协同办公平台，包含OA、CRM、项目管理等模块。</div>
+
+                            <div class="item-desc" style="margin-top: 15px;"><strong>3. 大数据分析平台（2022-2023，技术负责人）</strong></div>
+                            <div class="item-desc">项目规模：200万元 | 数据处理量：TB级/日 | 响应时间：<3秒</div>
+                            <div class="item-desc">项目简介：基于Hadoop生态的大数据分析平台，支持实时数据处理和离线数据分析。</div>
+
+                            <div class="item-attachment">
+                                <div class="attachment-title">附件材料：</div>
+                                <div class="attachment-images">
+                                    <img src="https://via.placeholder.com/100x70/5FB878/FFFFFF?text=项目验收报告1"
+                                         class="attachment-img"
+                                         data-img="project-cert1"
+                                         title="项目验收报告1">
+                                    <img src="https://via.placeholder.com/100x70/5FB878/FFFFFF?text=项目验收报告2"
+                                         class="attachment-img"
+                                         data-img="project-cert2"
+                                         title="项目验收报告2">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="content-item">
+                            <div class="item-title">
+                                <i class="layui-icon">&#xe658;</i> 获奖情况
+                            </div>
+                            <div class="item-desc"><strong>2021年：</strong>公司年度技术创新奖</div>
+                            <div class="item-desc"><strong>2022年：</strong>省级科技进步三等奖（项目：智能安防监控系统）</div>
+                            <div class="item-desc"><strong>2023年：</strong>行业优秀解决方案奖（项目：企业云办公平台）</div>
+                            <div class="item-attachment">
+                                <div class="attachment-title">附件材料：</div>
+                                <div class="attachment-images">
+                                    <img src="https://via.placeholder.com/100x70/FF5722/FFFFFF?text=获奖证书1"
+                                         class="attachment-img"
+                                         data-img="award-cert1"
+                                         title="获奖证书1">
+                                    <img src="https://via.placeholder.com/100x70/FF5722/FFFFFF?text=获奖证书2"
+                                         class="attachment-img"
+                                         data-img="award-cert2"
+                                         title="获奖证书2">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="content-item">
+                            <div class="item-title">
+                                <i class="layui-icon">&#xe672;</i> 专利与软著
+                            </div>
+                            <div class="item-desc"><strong>发明专利：</strong>一种基于深度学习的图像识别方法（专利号：ZL202110123456.7）</div>
+                            <div class="item-desc"><strong>实用新型专利：</strong>智能安防监控设备（专利号：ZL202210123456.8）</div>
+                            <div class="item-desc"><strong>软件著作权：</strong>智能安防监控系统V1.0（登记号：2021SR1234567）</div>
+                            <div class="item-desc"><strong>软件著作权：</strong>企业云办公平台V2.0（登记号：2022SR1234567）</div>
+                            <div class="item-attachment">
+                                <div class="attachment-title">附件材料：</div>
+                                <div class="attachment-images">
+                                    <img src="https://via.placeholder.com/100x70/2F4056/FFFFFF?text=专利证书"
+                                         class="attachment-img"
+                                         data-img="patent-cert"
+                                         title="专利证书">
+                                    <img src="https://via.placeholder.com/100x70/2F4056/FFFFFF?text=软著证书"
+                                         class="attachment-img"
+                                         data-img="software-cert"
+                                         title="软著证书">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 论文著作 -->
+                    <div class="content-section" id="paper-content">
+                        <div class="section-title">论文著作</div>
+
+                        <div class="content-item">
+                            <div class="item-title">
+                                <i class="layui-icon">&#xe60e;</i> 发表论文
+                            </div>
+                            <div class="item-desc"><strong>1. 张晓明，李华. "基于深度学习的图像识别技术研究"，《计算机学报》，2021，44(3): 123-130.（核心期刊）</strong></div>
+                            <div class="item-desc">摘要：本文提出了一种基于改进卷积神经网络的图像识别方法，通过引入注意力机制和多尺度特征融合，提高了图像识别的准确率和鲁棒性。</div>
+
+                            <div class="item-desc" style="margin-top: 15px;"><strong>2. 张晓明，王伟. "云计算环境下的大数据处理优化方法"，《软件学报》，2022，33(5): 234-241.（核心期刊）</strong></div>
+                            <div class="item-desc">摘要：针对云计算环境下大数据处理的效率问题，提出了一种基于数据分片和并行计算的优化方法，实验证明该方法能有效提高处理效率。</div>
+
+                            <div class="item-desc" style="margin-top: 15px;"><strong>3. 张晓明. "智能安防系统关键技术研究与应用"，《信息技术》，2023，47(2): 89-94.</strong></div>
+                            <div class="item-desc">摘要：分析了智能安防系统的关键技术，包括视频分析、行为识别、异常检测等，并结合实际项目探讨了这些技术的应用效果。</div>
+
+                            <div class="item-attachment">
+                                <div class="attachment-title">附件材料：</div>
+                                <div class="attachment-images">
+                                    <img src="https://via.placeholder.com/100x70/1E9FFF/FFFFFF?text=论文1"
+                                         class="attachment-img"
+                                         data-img="paper1"
+                                         title="论文1">
+                                    <img src="https://via.placeholder.com/100x70/1E9FFF/FFFFFF?text=论文2"
+                                         class="attachment-img"
+                                         data-img="paper2"
+                                         title="论文2">
+                                    <img src="https://via.placeholder.com/100x70/1E9FFF/FFFFFF?text=论文3"
+                                         class="attachment-img"
+                                         data-img="paper3"
+                                         title="论文3">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="content-item">
+                            <div class="item-title">
+                                <i class="layui-icon">&#xe62a;</i> 学术著作
+                            </div>
+                            <div class="item-desc"><strong>《人工智能技术原理与应用》，科学出版社，2022，ISBN：978-7-03-071234-5</strong></div>
+                            <div class="item-desc">参编章节：第三章"深度学习基础"（约3万字）、第五章"计算机视觉应用"（约5万字）</div>
+                            <div class="item-desc">总参编字数：8万字</div>
+                            <div class="item-attachment">
+                                <div class="attachment-title">附件材料：</div>
+                                <div class="attachment-images">
+                                    <img src="https://via.placeholder.com/100x70/009688/FFFFFF?text=著作证明"
+                                         class="attachment-img"
+                                         data-img="book-cert"
+                                         title="著作证明">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="content-item">
+                            <div class="item-title">
+                                <i class="layui-icon">&#xe615;</i> 学术会议
+                            </div>
+                            <div class="item-desc"><strong>2022年中国计算机大会（CNCC），发表题为"智能安防系统发展趋势"的报告</strong></div>
+                            <div class="item-desc">会议时间：2022年10月 | 地点：深圳 | 参会形式：特邀报告</div>
+
+                            <div class="item-desc" style="margin-top: 15px;"><strong>2023年人工智能国际会议（ICAI），发表题为"深度学习在图像识别中的应用"的报告</strong></div>
+                            <div class="item-desc">会议时间：2023年5月 | 地点：北京 | 参会形式：分组报告</div>
+
+                            <div class="item-attachment">
+                                <div class="attachment-title">附件材料：</div>
+                                <div class="attachment-images">
+                                    <img src="https://via.placeholder.com/100x70/FFB800/FFFFFF?text=会议证明1"
+                                         class="attachment-img"
+                                         data-img="conference-cert1"
+                                         title="会议证明1">
+                                    <img src="https://via.placeholder.com/100x70/FFB800/FFFFFF?text=会议证明2"
+                                         class="attachment-img"
+                                         data-img="conference-cert2"
+                                         title="会议证明2">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 资质证书 -->
+                    <div class="content-section" id="certificate-content">
+                        <div class="section-title">资质证书</div>
+
+                        <div class="content-item">
+                            <div class="item-title">
+                                <i class="layui-icon">&#xe672;</i> 职称证书
+                            </div>
+                            <div class="item-desc"><strong>证书名称：</strong>工程师（中级）</div>
+                            <div class="item-desc"><strong>发证单位：</strong>XX省人力资源和社会保障厅</div>
+                            <div class="item-desc"><strong>发证时间：</strong>2018年10月</div>
+                            <div class="item-desc"><strong>证书编号：</strong>201811234567890</div>
+                            <div class="item-attachment">
+                                <div class="attachment-title">附件材料：</div>
+                                <div class="attachment-images">
+                                    <img src="https://via.placeholder.com/100x70/5FB878/FFFFFF?text=职称证书"
+                                         class="attachment-img"
+                                         data-img="title-cert"
+                                         title="职称证书">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="content-item">
+                            <div class="item-title">
+                                <i class="layui-icon">&#xe672;</i> 职业资格证书
+                            </div>
+                            <div class="item-desc"><strong>1. 系统架构设计师（高级）</strong></div>
+                            <div class="item-desc">发证单位：国家人力资源和社会保障部</div>
+                            <div class="item-desc">发证时间：2020年6月 | 证书编号：202006123456789</div>
+
+                            <div class="item-desc" style="margin-top: 15px;"><strong>2. 信息系统项目管理师（高级）</strong></div>
+                            <div class="item-desc">发证单位：国家人力资源和社会保障部</div>
+                            <div class="item-desc">发证时间：2021年9月 | 证书编号：202109123456789</div>
+
+                            <div class="item-attachment">
+                                <div class="attachment-title">附件材料：</div>
+                                <div class="attachment-images">
+                                    <img src="https://via.placeholder.com/100x70/5FB878/FFFFFF?text=架构师证书"
+                                         class="attachment-img"
+                                         data-img="architect-cert"
+                                         title="架构师证书">
+                                    <img src="https://via.placeholder.com/100x70/5FB878/FFFFFF?text=项目管理师证书"
+                                         class="attachment-img"
+                                         data-img="project-manager-cert"
+                                         title="项目管理师证书">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="content-item">
+                            <div class="item-title">
+                                <i class="layui-icon">&#xe672;</i> 技能证书
+                            </div>
+                            <div class="item-desc"><strong>1. PMP项目管理专业人士资格认证</strong></div>
+                            <div class="item-desc">发证单位：美国项目管理协会（PMI）</div>
+                            <div class="item-desc">发证时间：2022年3月 | 证书编号：1234567</div>
+
+                            <div class="item-desc" style="margin-top: 15px;"><strong>2. Oracle Certified Professional, Java SE 8 Programmer</strong></div>
+                            <div class="item-desc">发证单位：Oracle公司</div>
+                            <div class="item-desc">发证时间：2019年5月 | 证书编号：OC123456789</div>
+
+                            <div class="item-attachment">
+                                <div class="attachment-title">附件材料：</div>
+                                <div class="attachment-images">
+                                    <img src="https://via.placeholder.com/100x70/FF5722/FFFFFF?text=PMP证书"
+                                         class="attachment-img"
+                                         data-img="pmp-cert"
+                                         title="PMP证书">
+                                    <img src="https://via.placeholder.com/100x70/FF5722/FFFFFF?text=Java认证"
+                                         class="attachment-img"
+                                         data-img="java-cert"
+                                         title="Java认证">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧审核区域 -->
+            <div class="right-content">
+                <div class="audit-header">审核意见与操作</div>
+
+                <div class="audit-body">
+                    <!-- 基本信息审核 -->
+                    <div class="audit-section active" data-section="basic" id="audit-basic">
+                        <div class="audit-section-title">
+                            基本信息审核
+                            <span class="audit-status audit-status-pending" id="status-basic">待审核</span>
+                        </div>
+                        <div class="audit-opinion-box">
+                            <label class="audit-opinion-label">审核意见：</label>
+                            <textarea class="audit-opinion-input" id="opinion-basic" placeholder="请输入对基本信息的审核意见..."></textarea>
+                        </div>
+                        <div class="audit-actions">
+                            <button class="audit-action-btn btn-approve" data-section="basic" data-action="approve">通过</button>
+                            <button class="audit-action-btn btn-return" data-section="basic" data-action="return">退回补充</button>
+                            <button class="audit-action-btn btn-reject" data-section="basic" data-action="reject">不通过</button>
+                        </div>
+                    </div>
+
+                    <!-- 学历学位审核 -->
+                    <div class="audit-section" data-section="education" id="audit-education">
+                        <div class="audit-section-title">
+                            学历学位审核
+                            <span class="audit-status audit-status-pending" id="status-education">待审核</span>
+                        </div>
+                        <div class="audit-opinion-box">
+                            <label class="audit-opinion-label">审核意见：</label>
+                            <textarea class="audit-opinion-input" id="opinion-education" placeholder="请输入对学历学位的审核意见..."></textarea>
+                        </div>
+                        <div class="audit-actions">
+                            <button class="audit-action-btn btn-approve" data-section="education" data-action="approve">通过</button>
+                            <button class="audit-action-btn btn-return" data-section="education" data-action="return">退回补充</button>
+                            <button class="audit-action-btn btn-reject" data-section="education" data-action="reject">不通过</button>
+                        </div>
+                    </div>
+
+                    <!-- 工作经历审核 -->
+                    <div class="audit-section" data-section="work" id="audit-work">
+                        <div class="audit-section-title">
+                            工作经历审核
+                            <span class="audit-status audit-status-pending" id="status-work">待审核</span>
+                        </div>
+                        <div class="audit-opinion-box">
+                            <label class="audit-opinion-label">审核意见：</label>
+                            <textarea class="audit-opinion-input" id="opinion-work" placeholder="请输入对工作经历的审核意见..."></textarea>
+                        </div>
+                        <div class="audit-actions">
+                            <button class="audit-action-btn btn-approve" data-section="work" data-action="approve">通过</button>
+                            <button class="audit-action-btn btn-return" data-section="work" data-action="return">退回补充</button>
+                            <button class="audit-action-btn btn-reject" data-section="work" data-action="reject">不通过</button>
+                        </div>
+                    </div>
+
+                    <!-- 业绩成果审核 -->
+                    <div class="audit-section" data-section="achievement" id="audit-achievement">
+                        <div class="audit-section-title">
+                            业绩成果审核
+                            <span class="audit-status audit-status-pending" id="status-achievement">待审核</span>
+                        </div>
+                        <div class="audit-opinion-box">
+                            <label class="audit-opinion-label">审核意见：</label>
+                            <textarea class="audit-opinion-input" id="opinion-achievement" placeholder="请输入对业绩成果的审核意见..."></textarea>
+                        </div>
+                        <div class="audit-actions">
+                            <button class="audit-action-btn btn-approve" data-section="achievement" data-action="approve">通过</button>
+                            <button class="audit-action-btn btn-return" data-section="achievement" data-action="return">退回补充</button>
+                            <button class="audit-action-btn btn-reject" data-section="achievement" data-action="reject">不通过</button>
+                        </div>
+                    </div>
+
+                    <!-- 论文著作审核 -->
+                    <div class="audit-section" data-section="paper" id="audit-paper">
+                        <div class="audit-section-title">
+                            论文著作审核
+                            <span class="audit-status audit-status-pending" id="status-paper">待审核</span>
+                        </div>
+                        <div class="audit-opinion-box">
+                            <label class="audit-opinion-label">审核意见：</label>
+                            <textarea class="audit-opinion-input" id="opinion-paper" placeholder="请输入对论文著作的审核意见..."></textarea>
+                        </div>
+                        <div class="audit-actions">
+                            <button class="audit-action-btn btn-approve" data-section="paper" data-action="approve">通过</button>
+                            <button class="audit-action-btn btn-return" data-section="paper" data-action="return">退回补充</button>
+                            <button class="audit-action-btn btn-reject" data-section="paper" data-action="reject">不通过</button>
+                        </div>
+                    </div>
+
+                    <!-- 资质证书审核 -->
+                    <div class="audit-section" data-section="certificate" id="audit-certificate">
+                        <div class="audit-section-title">
+                            资质证书审核
+                            <span class="audit-status audit-status-pending" id="status-certificate">待审核</span>
+                        </div>
+                        <div class="audit-opinion-box">
+                            <label class="audit-opinion-label">审核意见：</label>
+                            <textarea class="audit-opinion-input" id="opinion-certificate" placeholder="请输入对资质证书的审核意见..."></textarea>
+                        </div>
+                        <div class="audit-actions">
+                            <button class="audit-action-btn btn-approve" data-section="certificate" data-action="approve">通过</button>
+                            <button class="audit-action-btn btn-return" data-section="certificate" data-action="return">退回补充</button>
+                            <button class="audit-action-btn btn-reject" data-section="certificate" data-action="reject">不通过</button>
+                        </div>
+                    </div>
+
+                    <!-- 最终审核 -->
+                    <div class="final-audit">
+                        <div class="final-audit-title">最终审核意见</div>
+                        <div class="audit-opinion-box">
+                            <textarea class="audit-opinion-input" id="final-opinion" placeholder="请输入最终审核意见，将汇总各模块审核情况..."></textarea>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="layui-btn layui-btn-primary" id="btn-reset">重置</button>
+                            <button class="layui-btn" id="btn-save">保存草稿</button>
+                            <button class="layui-btn layui-btn-normal" id="btn-submit" disabled>提交审核</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片查看器 -->
+    <div class="image-viewer" id="image-viewer">
+        <div class="image-viewer-content">
+            <div class="image-viewer-close" id="close-viewer">&times;</div>
+            <img id="viewer-image" src="" alt="">
+            <div class="image-viewer-title" id="viewer-title"></div>
+        </div>
+    </div>
+
+    <script src="~/lib/layui2.9.14/layui.js"></script>
+    <script>
+    // 模拟图片数据
+    const imageData = {
+        'id-front': { title: '身份证正面', url: 'https://via.placeholder.com/800x500/1E9FFF/FFFFFF?text=身份证正面' },
+        'id-back': { title: '身份证反面', url: 'https://via.placeholder.com/800x500/1E9FFF/FFFFFF?text=身份证反面' },
+        'position-cert': { title: '职务证明', url: 'https://via.placeholder.com/800x500/009688/FFFFFF?text=职务证明' },
+        'degree-cert': { title: '学位证书', url: 'https://via.placeholder.com/800x500/009688/FFFFFF?text=学位证书' },
+        'education-cert': { title: '学历证书', url: 'https://via.placeholder.com/800x500/009688/FFFFFF?text=学历证书' },
+        'training-cert1': { title: '培训证书1', url: 'https://via.placeholder.com/800x500/FFB800/FFFFFF?text=培训证书1' },
+        'training-cert2': { title: '培训证书2', url: 'https://via.placeholder.com/800x500/FFB800/FFFFFF?text=培训证书2' },
+        'work-years-cert': { title: '工作年限证明', url: 'https://via.placeholder.com/800x500/5FB878/FFFFFF?text=工作年限证明' },
+        'project-cert1': { title: '项目验收报告1', url: 'https://via.placeholder.com/800x500/5FB878/FFFFFF?text=项目验收报告1' },
+        'project-cert2': { title: '项目验收报告2', url: 'https://via.placeholder.com/800x500/5FB878/FFFFFF?text=项目验收报告2' },
+        'award-cert1': { title: '获奖证书1', url: 'https://via.placeholder.com/800x500/FF5722/FFFFFF?text=获奖证书1' },
+        'award-cert2': { title: '获奖证书2', url: 'https://via.placeholder.com/800x500/FF5722/FFFFFF?text=获奖证书2' },
+        'patent-cert': { title: '专利证书', url: 'https://via.placeholder.com/800x500/2F4056/FFFFFF?text=专利证书' },
+        'software-cert': { title: '软著证书', url: 'https://via.placeholder.com/800x500/2F4056/FFFFFF?text=软著证书' },
+        'paper1': { title: '论文1', url: 'https://via.placeholder.com/800x500/1E9FFF/FFFFFF?text=论文1' },
+        'paper2': { title: '论文2', url: 'https://via.placeholder.com/800x500/1E9FFF/FFFFFF?text=论文2' },
+        'paper3': { title: '论文3', url: 'https://via.placeholder.com/800x500/1E9FFF/FFFFFF?text=论文3' },
+        'book-cert': { title: '著作证明', url: 'https://via.placeholder.com/800x500/009688/FFFFFF?text=著作证明' },
+        'conference-cert1': { title: '会议证明1', url: 'https://via.placeholder.com/800x500/FFB800/FFFFFF?text=会议证明1' },
+        'conference-cert2': { title: '会议证明2', url: 'https://via.placeholder.com/800x500/FFB800/FFFFFF?text=会议证明2' },
+        'title-cert': { title: '职称证书', url: 'https://via.placeholder.com/800x500/5FB878/FFFFFF?text=职称证书' },
+        'architect-cert': { title: '架构师证书', url: 'https://via.placeholder.com/800x500/5FB878/FFFFFF?text=架构师证书' },
+        'project-manager-cert': { title: '项目管理师证书', url: 'https://via.placeholder.com/800x500/5FB878/FFFFFF?text=项目管理师证书' },
+        'pmp-cert': { title: 'PMP证书', url: 'https://via.placeholder.com/800x500/FF5722/FFFFFF?text=PMP证书' },
+        'java-cert': { title: 'Java认证', url: 'https://via.placeholder.com/800x500/FF5722/FFFFFF?text=Java认证' }
+    };
+    
+    // 审核状态数据（常量）
+    const AUDIT_SECTIONS = ['basic', 'education', 'work', 'achievement', 'paper', 'certificate'];
+    let auditData = {};
+    
+    // 初始化审核数据
+    AUDIT_SECTIONS.forEach(section => {
+        auditData[section] = {
+            status: 'pending',
+            opinion: ''
+        };
+    });
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        // 初始化layui
+        layui.use(['layer'], function(){
+            const layer = layui.layer;
+            
+            // 初始化审核进度
+            updateAuditProgress();
+            updateTabBadges();
+            
+            // 选项卡切换
+            const tabItems = document.querySelectorAll('.tab-item');
+            const contentSections = document.querySelectorAll('.content-section');
+            const auditSectionElements = document.querySelectorAll('.audit-section');
+            
+            tabItems.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // 更新选项卡状态
+                    tabItems.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 更新内容区域
+                    contentSections.forEach(section => {
+                        section.classList.remove('active');
+                        if (section.id === `${tabId}-content`) {
+                            section.classList.add('active');
+                        }
+                    });
+                    
+                    // 更新审核区域
+                    auditSectionElements.forEach(section => {
+                        section.classList.remove('active');
+                        if (section.getAttribute('data-section') === tabId) {
+                            section.classList.add('active');
+                        }
+                    });
+                    
+                    // 滚动到审核区域顶部
+                    const rightContent = document.querySelector('.right-content');
+                    if (rightContent) {
+                        rightContent.scrollTop = 0;
+                    }
+                });
+            });
+            
+            // 附件图片点击事件
+            const attachmentImages = document.querySelectorAll('.attachment-img');
+            attachmentImages.forEach(img => {
+                img.addEventListener('click', function() {
+                    const imgKey = this.getAttribute('data-img');
+                    const imgData = imageData[imgKey];
+                    
+                    if (imgData) {
+                        document.getElementById('viewer-image').src = imgData.url;
+                        document.getElementById('viewer-title').textContent = imgData.title;
+                        document.getElementById('image-viewer').style.display = 'flex';
+                    }
+                });
+            });
+            
+            // 关闭图片查看器
+            document.getElementById('close-viewer').addEventListener('click', function() {
+                document.getElementById('image-viewer').style.display = 'none';
+            });
+            
+            // 点击遮罩层关闭图片查看器
+            document.getElementById('image-viewer').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.style.display = 'none';
+                }
+            });
+            
+            // 全屏按钮
+            document.getElementById('btn-fullscreen').addEventListener('click', function() {
+                const elem = document.documentElement;
+                if (!document.fullscreenElement) {
+                    if (elem.requestFullscreen) {
+                        elem.requestFullscreen();
+                    } else if (elem.webkitRequestFullscreen) {
+                        elem.webkitRequestFullscreen();
+                    } else if (elem.msRequestFullscreen) {
+                        elem.msRequestFullscreen();
+                    }
+                    this.innerHTML = '<i class="layui-icon">&#xe66c;</i> 退出全屏';
+                } else {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen();
+                    } else if (document.webkitExitFullscreen) {
+                        document.webkitExitFullscreen();
+                    } else if (document.msExitFullscreen) {
+                        document.msExitFullscreen();
+                    }
+                    this.innerHTML = '<i class="layui-icon">&#xe66d;</i> 全屏';
+                }
+            });
+            
+            // 监听全屏状态变化
+            document.addEventListener('fullscreenchange', handleFullscreenChange);
+            document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+            document.addEventListener('msfullscreenchange', handleFullscreenChange);
+            
+            function handleFullscreenChange() {
+                const fullscreenBtn = document.getElementById('btn-fullscreen');
+                if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
+                    fullscreenBtn.innerHTML = '<i class="layui-icon">&#xe66d;</i> 全屏';
+                }
+            }
+            
+            // 审核按钮事件
+            const auditButtons = document.querySelectorAll('.audit-action-btn');
+            auditButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const section = this.getAttribute('data-section');
+                    const action = this.getAttribute('data-action');
+                    
+                    setAuditStatus(section, action);
+                });
+            });
+            
+            // 审核意见输入监听
+            const opinionInputs = document.querySelectorAll('.audit-opinion-input');
+            opinionInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    const id = this.id;
+                    const section = id.replace('opinion-', '');
+                    
+                    if (section === 'final') return;
+                    
+                    auditData[section].opinion = this.value;
+                    
+                    // 自动保存
+                    saveAuditProgress();
+                });
+            });
+            
+            // 最终审核意见输入监听
+            document.getElementById('final-opinion').addEventListener('input', function() {
+                saveAuditProgress();
+            });
+            
+            // 重置按钮
+            document.getElementById('btn-reset').addEventListener('click', function() {
+                layer.confirm('确定要重置所有审核内容吗？这将清除所有已填写的审核意见和状态。', {
+                    title: '确认重置',
+                    btn: ['确定', '取消']
+                }, function(index) {
+                    // 重置所有审核状态
+                    AUDIT_SECTIONS.forEach(section => {
+                        auditData[section] = {
+                            status: 'pending',
+                            opinion: ''
+                        };
+                        
+                        // 更新状态显示
+                        const statusElement = document.getElementById(`status-${section}`);
+                        if (statusElement) {
+                            statusElement.textContent = '待审核';
+                            statusElement.className = 'audit-status audit-status-pending';
+                        }
+                        
+                        // 清空意见输入框
+                        const opinionElement = document.getElementById(`opinion-${section}`);
+                        if (opinionElement) {
+                            opinionElement.value = '';
+                        }
+                    });
+                    
+                    // 清空最终审核意见
+                    document.getElementById('final-opinion').value = '';
+                    
+                    // 更新进度和标签
+                    updateAuditProgress();
+                    updateTabBadges();
+                    
+                    // 清除本地存储
+                    localStorage.removeItem('audit-progress');
+                    
+                    layer.msg('所有审核内容已重置', {icon: 1});
+                    layer.close(index);
+                });
+            });
+            
+            // 保存草稿按钮
+            document.getElementById('btn-save').addEventListener('click', function() {
+                saveAuditProgress();
+                layer.msg('审核进度已保存', {icon: 1});
+            });
+            
+            // 提交审核按钮
+            document.getElementById('btn-submit').addEventListener('click', function() {
+                // 检查是否有未审核项目
+                const pendingSections = AUDIT_SECTIONS.filter(section => auditData[section].status === 'pending');
+                if (pendingSections.length > 0) {
+                    layer.msg(`还有${pendingSections.length}个模块未审核，请完成所有模块审核后再提交`, {icon: 2});
+                    return;
+                }
+                
+                // 检查最终审核意见是否填写
+                const finalOpinion = document.getElementById('final-opinion').value.trim();
+                if (!finalOpinion) {
+                    layer.msg('请填写最终审核意见', {icon: 2});
+                    return;
+                }
+                
+                layer.confirm('确定提交最终审核吗？提交后将无法修改。', {
+                    title: '确认提交',
+                    btn: ['确定', '取消']
+                }, function(index) {
+                    // 模拟提交过程
+                    layer.msg('正在提交审核...', {icon: 16, time: 1500}, function(){
+                        setTimeout(function() {
+                            // 生成审核报告
+                            let report = "=== 职称审核报告 ===\n";
+                            report += `申请人：张晓明\n申请职称：高级工程师\n审核时间：${new Date().toLocaleString()}\n审核人：待填写\n\n`;
+                            
+                            let approvedCount = 0;
+                            let rejectedCount = 0;
+                            let returnedCount = 0;
+                            
+                            AUDIT_SECTIONS.forEach(section => {
+                                const sectionNames = {
+                                    'basic': '基本信息',
+                                    'education': '学历学位',
+                                    'work': '工作经历',
+                                    'achievement': '业绩成果',
+                                    'paper': '论文著作',
+                                    'certificate': '资质证书'
+                                };
+                                
+                                const statusText = {
+                                    'pending': '待审核',
+                                    'approved': '通过',
+                                    'rejected': '不通过',
+                                    'return': '退回补充'
+                                };
+                                
+                                const status = auditData[section].status;
+                                if (status === 'approved') approvedCount++;
+                                if (status === 'rejected') rejectedCount++;
+                                if (status === 'return') returnedCount++;
+                                
+                                report += `【${sectionNames[section]}】\n`;
+                                report += `审核状态：${statusText[status] || '待审核'}\n`;
+                                report += `审核意见：${auditData[section].opinion || '无'}\n\n`;
+                            });
+                            
+                            report += `=== 审核统计 ===\n`;
+                            report += `通过：${approvedCount}项\n`;
+                            report += `不通过：${rejectedCount}项\n`;
+                            report += `退回补充：${returnedCount}项\n\n`;
+                            report += `最终审核意见：${finalOpinion}\n\n`;
+                            report += `审核结论：${approvedCount === AUDIT_SECTIONS.length ? '建议通过' : '建议不通过'}\n`;
+                            report += "=== 报告结束 ===";
+                            
+                            console.log("审核报告：", report);
+                            
+                            // 禁用所有输入和按钮
+                            document.querySelectorAll('textarea, button').forEach(el => {
+                                if (el.id !== 'btn-reset') {
+                                    el.disabled = true;
+                                }
+                            });
+                            
+                            // 显示成功消息
+                            layer.alert('审核已成功提交！审核报告已生成。', {
+                                title: '提交成功',
+                                icon: 1,
+                                area: ['500px', '300px']
+                            });
+                            
+                            // 清除本地存储
+                            localStorage.removeItem('audit-progress');
+                        }, 800);
+                    });
+                    layer.close(index);
+                });
+            });
+            
+            // 尝试加载保存的进度
+            loadAuditProgress();
+        });
+    });
+    
+    // 设置审核状态
+    function setAuditStatus(section, action) {
+        const statusElement = document.getElementById(`status-${section}`);
+        const opinionElement = document.getElementById(`opinion-${section}`);
+        
+        // 更新状态数据
+        auditData[section].status = action;
+        
+        // 更新状态显示
+        const statusText = {
+            'approve': '通过',
+            'reject': '不通过',
+            'return': '退回补充'
+        };
+        
+        const statusClass = {
+            'approve': 'audit-status-approved',
+            'reject': 'audit-status-rejected',
+            'return': 'audit-status-return'
+        };
+        
+        if (statusElement) {
+            statusElement.textContent = statusText[action];
+            statusElement.className = `audit-status ${statusClass[action]}`;
+        }
+        
+        // 如果意见为空，添加默认意见
+        if (opinionElement && !auditData[section].opinion.trim()) {
+            const defaultOpinions = {
+                'approve': `经审核，${getSectionName(section)}符合要求，证明材料齐全。`,
+                'reject': `经审核，${getSectionName(section)}不符合要求。`,
+                'return': `${getSectionName(section)}需要补充相关材料。`
+            };
+            
+            if (defaultOpinions[action]) {
+                auditData[section].opinion = defaultOpinions[action];
+                opinionElement.value = auditData[section].opinion;
+            }
+        }
+        
+        // 更新审核进度和标签
+        updateAuditProgress();
+        updateTabBadges();
+        
+        // 保存进度
+        saveAuditProgress();
+        
+        // 显示操作成功提示
+        layui.layer.msg(`已设置"${getSectionName(section)}"审核状态为"${statusText[action]}"`, {icon: 1});
+    }
+    
+    // 获取模块名称
+    function getSectionName(section) {
+        const sectionNames = {
+            'basic': '基本信息',
+            'education': '学历学位',
+            'work': '工作经历',
+            'achievement': '业绩成果',
+            'paper': '论文著作',
+            'certificate': '资质证书'
+        };
+        
+        return sectionNames[section] || section;
+    }
+    
+    // 更新审核进度
+    function updateAuditProgress() {
+        const totalSections = AUDIT_SECTIONS.length;
+        const completedSections = AUDIT_SECTIONS.filter(section => auditData[section].status !== 'pending').length;
+        const progressPercent = Math.round((completedSections / totalSections) * 100);
+        
+        // 更新进度条和顶部进度
+        const headerProgress = document.getElementById('header-progress');
+        if (headerProgress) {
+            headerProgress.textContent = `${progressPercent}%`;
+        }
+        
+        // 更新提交按钮状态
+        const submitBtn = document.getElementById('btn-submit');
+        if (submitBtn) {
+            if (completedSections === totalSections) {
+                submitBtn.disabled = false;
+                submitBtn.className = 'layui-btn layui-btn-normal';
+            } else {
+                submitBtn.disabled = true;
+                submitBtn.className = 'layui-btn layui-btn-disabled';
+            }
+        }
+    }
+    
+    // 更新选项卡徽章
+    function updateTabBadges() {
+        AUDIT_SECTIONS.forEach(section => {
+            const badgeElement = document.getElementById(`badge-${section}`);
+            if (badgeElement) {
+                const status = auditData[section].status;
+                if (status === 'pending') {
+                    badgeElement.textContent = '待审';
+                    badgeElement.style.backgroundColor = '#6c757d';
+                    badgeElement.style.color = '#fff';
+                } else if (status === 'approve') {
+                    badgeElement.textContent = '通过';
+                    badgeElement.style.backgroundColor = '#28a745';
+                    badgeElement.style.color = '#fff';
+                } else if (status === 'reject') {
+                    badgeElement.textContent = '不通过';
+                    badgeElement.style.backgroundColor = '#dc3545';
+                    badgeElement.style.color = '#fff';
+                } else if (status === 'return') {
+                    badgeElement.textContent = '退回';
+                    badgeElement.style.backgroundColor = '#ffc107';
+                    badgeElement.style.color = '#212529';
+                }
+            }
+        });
+    }
+    
+    // 保存审核进度
+    function saveAuditProgress() {
+        const saveData = {
+            auditData: auditData,
+            finalOpinion: document.getElementById('final-opinion') ? document.getElementById('final-opinion').value : '',
+            timestamp: new Date().getTime()
+        };
+        
+        localStorage.setItem('audit-progress', JSON.stringify(saveData));
+    }
+    
+    // 加载审核进度
+    function loadAuditProgress() {
+        try {
+            const savedData = localStorage.getItem('audit-progress');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                
+                // 恢复审核数据
+                if (data.auditData) {
+                    auditData = data.auditData;
+                    
+                    // 恢复状态显示
+                    Object.keys(auditData).forEach(section => {
+                        const status = auditData[section].status;
+                        const statusElement = document.getElementById(`status-${section}`);
+                        
+                        if (statusElement) {
+                            const statusText = {
+                                'pending': '待审核',
+                                'approve': '通过',
+                                'rejecte': '不通过',
+                                'return': '退回补充'
+                            };
+                            
+                            const statusClass = {
+                                'pending': 'audit-status-pending',
+                                'approve': 'audit-status-approved',
+                                'rejecte': 'audit-status-rejected',
+                                'return': 'audit-status-return'
+                            };
+                            
+                            statusElement.textContent = statusText[status] || '待审核';
+                            statusElement.className = `audit-status ${statusClass[status] || 'audit-status-pending'}`;
+                            
+                            // 恢复意见输入框
+                            const opinionElement = document.getElementById(`opinion-${section}`);
+                            if (opinionElement) {
+                                opinionElement.value = auditData[section].opinion || '';
+                            }
+                        }
+                    });
+                }
+                
+                // 恢复最终审核意见
+                if (data.finalOpinion && document.getElementById('final-opinion')) {
+                    document.getElementById('final-opinion').value = data.finalOpinion;
+                }
+                
+                // 更新进度和标签
+                updateAuditProgress();
+                updateTabBadges();
+                
+                if (layui && layui.layer) {
+                    layui.layer.msg('已恢复上次保存的审核进度', {icon: 1});
+                }
+            }
+        } catch (e) {
+            console.log('无法加载保存的进度', e);
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "预览工作经历";
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    <!-- 引入Layui CSS -->
+    <link rel="stylesheet" href="~/lib/layui2.9.14/css/layui.css">
+    <!-- 引入Font Awesome -->
+    <link rel="stylesheet" href="~/lib/fontawesome4.7.0/css/font-awesome.min.css">
+
+    <style>
+        body {
+            background-color: #f2f3f5;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 5px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: #1E9FFF;
+            color: #fff;
+            padding: 15px 20px;
+        }
+
+            .header h2 {
+                margin: 0;
+                font-size: 18px;
+                font-weight: normal;
+            }
+
+        .content {
+            padding: 20px 50px;
+        }
+
+        .work-experience {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #f2f2f2;
+        }
+
+            .work-experience:last-child {
+                border-bottom: none;
+                margin-bottom: 0;
+                padding-bottom: 0;
+            }
+
+        .work-header {
+            margin-bottom: 15px;
+        }
+
+        .company-name {
+            font-size: 18px;
+            color: #333;
+            margin: 0 0 5px 0;
+        }
+
+        .position {
+            color: #666;
+            margin: 0 0 10px 0;
+            font-style: italic;
+        }
+
+        .work-period {
+            color: #999;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .work-details {
+            margin-top: 15px;
+        }
+
+        .detail-item {
+            margin-bottom: 10px;
+        }
+
+        .detail-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+
+        .detail-content {
+            color: #666;
+            line-height: 1.6;
+            padding-left: 5px;
+        }
+
+        .documents {
+            margin-top: 10px;
+        }
+
+        .document-item {
+            display: inline-block;
+            margin-right: 15px;
+            margin-bottom: 10px;
+            color: #1E9FFF;
+            cursor: pointer;
+        }
+
+            .document-item:hover {
+                text-decoration: underline;
+            }
+
+        .action-bar {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            text-align: center;
+            background-color: #f9f9f9;
+        }
+
+        @@media screen and (max-width: 768px) {
+            .content
+
+        {
+            padding: 15px;
+        }
+
+        .company-name {
+            font-size: 16px;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 内容区 -->
+        <div class="content">
+            <!-- 工作经历 1 -->
+            <div class="work-experience">
+                <div class="work-header">
+                    <h3 class="company-name">科技创新有限公司</h3>
+                    <p class="position">软件工程师 | 研发部</p>
+                    <p class="work-period"><i class="fa fa-calendar"></i> 2020年03月 - 至今</p>
+                </div>
+
+                <div class="work-details">
+                    <div class="detail-item">
+                        <div class="detail-title">工作描述</div>
+                        <div class="detail-content">
+                            负责公司核心产品的前端开发工作，参与需求分析、技术方案设计和代码实现；
+                            与后端开发人员协作，完成接口对接和功能开发；
+                            优化前端性能，提升用户体验；指导初级开发人员开展工作。
+                        </div>
+                    </div>
+
+                    <div class="detail-item">
+                        <div class="detail-title">工作成果</div>
+                        <div class="detail-content">
+                            1. 主导完成公司管理系统重构，页面加载速度提升60%<br>
+                            2. 设计并实现了可复用的UI组件库，提高团队开发效率30%<br>
+                            3. 优化移动端适配方案，用户满意度提升25%
+                        </div>
+                    </div>
+
+                    <div class="detail-item">
+                        <div class="detail-title">证明文件</div>
+                        <div class="documents">
+                            <div class="document-item">
+                                <i class="fa fa-file-pdf-o"></i> 在职证明.pdf
+                            </div>
+                            <div class="document-item">
+                                <i class="fa fa-file-image-o"></i> 工作证照片.jpg
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 工作经历 2 -->
+            <div class="work-experience">
+                <div class="work-header">
+                    <h3 class="company-name">网络技术有限公司</h3>
+                    <p class="position">前端开发工程师 | 技术部</p>
+                    <p class="work-period"><i class="fa fa-calendar"></i> 2017年07月 - 2020年02月</p>
+                </div>
+
+                <div class="work-details">
+                    <div class="detail-item">
+                        <div class="detail-title">工作描述</div>
+                        <div class="detail-content">
+                            负责企业官网和电商平台的前端开发与维护；
+                            根据设计稿实现页面布局和交互效果；
+                            解决不同浏览器兼容性问题；
+                            参与前端技术选型和技术文档编写。
+                        </div>
+                    </div>
+
+                    <div class="detail-item">
+                        <div class="detail-title">工作成果</div>
+                        <div class="detail-content">
+                            1. 独立完成3个企业官网建设，按时交付率100%<br>
+                            2. 优化电商平台前端架构，减少代码冗余40%<br>
+                            3. 实现响应式布局方案，适配移动端访问
+                        </div>
+                    </div>
+
+                    <div class="detail-item">
+                        <div class="detail-title">证明文件</div>
+                        <div class="documents">
+                            <div class="document-item">
+                                <i class="fa fa-file-pdf-o"></i> 离职证明.pdf
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="action-bar">
+            <button class="layui-btn layui-btn-primary" id="backBtn"><i class="fa fa-arrow-left"></i> 返回列表</button>
+            <button class="layui-btn" id="editBtn"><i class="fa fa-edit"></i> 编辑</button>
+        </div>
+    </div>
+
+    <!-- 引入Layui JS -->
+    <script src="~/lib/layui2.9.14/layui.js"></script>
+
+    <script>
+        // 初始化Layui模块
+        layui.use(['layer'], function() {
+          var layer = layui.layer;
+
+          // 编辑按钮事件
+          document.getElementById('editBtn').addEventListener('click', function() {
+            // 在实际应用中，这里会跳转到编辑页面
+            layer.msg('跳转到编辑页面', {icon: 1});
+            // window.location.href = 'add-work-experience.html';
+          });
+
+          // 返回按钮事件
+          document.getElementById('backBtn').addEventListener('click', function() {
+            // 在实际应用中，这里会返回到列表页面
+            layer.msg('返回工作经历列表', {icon: 1});
+            // window.location.href = 'work-experience-list.html';
+          });
+
+          // 证明文件点击事件
+          document.querySelectorAll('.document-item').forEach(function(item) {
+            item.addEventListener('click', function() {
+              var fileName = this.textContent.trim();
+              layer.msg('预览文件: ' + fileName, {icon: 1});
+              // 实际应用中可以打开文件预览
+            });
+          });
+        });
+    </script>
+</body>
+</html>

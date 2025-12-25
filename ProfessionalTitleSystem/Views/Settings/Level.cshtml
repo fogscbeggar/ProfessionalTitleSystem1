@@ -1,0 +1,495 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "岗位管理";
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教师职称系统设置</title>
+    <!-- 引入Layui CSS -->
+    <link rel="stylesheet" href="~/lib/layui2.9.14/css/layui.css">
+    <!-- 引入Layui JS -->
+    <script src="~/lib/layui2.9.14/layui.js"></script>
+    <style>
+        .container {
+            padding: 15px;
+        }
+
+        .layui-card {
+            margin-bottom: 15px;
+        }
+
+        .table-toolbar {
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .layui-table-cell {
+            height: auto;
+            line-height: 28px;
+            padding: 8px 15px;
+        }
+
+        .title-level {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #fff;
+        }
+
+        .level-primary {
+            background-color: #1E9FFF;
+        }
+
+        .level-secondary {
+            background-color: #009688;
+        }
+
+        .level-intermediate {
+            background-color: #FFB800;
+        }
+
+        .level-junior {
+            background-color: #666;
+        }
+
+        .status-enabled {
+            color: #009688;
+        }
+
+        .status-disabled {
+            color: #FF5722;
+        }
+
+        .layui-form-label {
+            width: 120px;
+        }
+
+        .layui-input-block {
+            margin-left: 150px;
+        }
+        @@media screen and (max-width: 768px) {
+            .table-toolbar
+
+        {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .search-group {
+            width: 100%;
+        }
+
+        .layui-form-label {
+            width: 80px;
+        }
+
+        .layui-input-block {
+            margin-left: 110px;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 页面标题 -->
+        <div class="layui-card">
+            <div class="layui-card-header">
+                <h2>教师职称管理</h2>
+            </div>
+            <div class="layui-card-body">
+                <p>管理教师职称信息，包括职称名称、等级、适用范围等设置</p>
+            </div>
+        </div>
+
+        <!-- 工具栏 -->
+        <div class="table-toolbar">
+            <div class="search-group">
+                <div class="layui-input-inline">
+                    <input type="text" name="search" placeholder="搜索职称名称" autocomplete="off" class="layui-input" id="searchTitle">
+                </div>
+                <div class="layui-input-inline">
+                    <select name="level" id="searchLevel">
+                        <option value="">所有等级</option>
+                        <option value="1">正高级</option>
+                        <option value="2">副高级</option>
+                        <option value="3">中级</option>
+                        <option value="4">初级</option>
+                    </select>
+                </div>
+                <div class="layui-input-inline">
+                    <select name="status" id="searchStatus">
+                        <option value="">所有状态</option>
+                        <option value="1">启用</option>
+                        <option value="0">禁用</option>
+                    </select>
+                </div>
+                <button class="layui-btn" id="searchBtn">
+                    <i class="layui-icon layui-icon-search"></i> 搜索
+                </button>
+                <button class="layui-btn layui-btn-primary" id="resetBtn">
+                    <i class="layui-icon layui-icon-refresh"></i> 重置
+                </button>
+            </div>
+            <button class="layui-btn layui-btn-danger" id="addTitleBtn">
+                <i class="layui-icon layui-icon-add-circle"></i> 新增职称
+            </button>
+        </div>
+
+        <!-- 职称列表表格 -->
+        <div class="layui-card">
+            <div class="layui-card-body">
+                <table class="layui-table" lay-size="sm" lay-filter="titleTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 60px;">ID</th>
+                            <th>职称名称</th>
+                            <th>职称等级</th>
+                            <th>适用岗位</th>
+                            <th>所需条件</th>
+                            <th>人数</th>
+                            <th>状态</th>
+                            <th style="width: 160px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>教授</td>
+                            <td><span class="title-level level-primary">正高级</span></td>
+                            <td>所有教学岗位</td>
+                            <td>博士学历，10年以上教学经验</td>
+                            <td>28</td>
+                            <td><span class="status-enabled">启用</span></td>
+                            <td>
+                                <button class="layui-btn layui-btn-xs" lay-event="edit">编辑</button>
+                                <button class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>副教授</td>
+                            <td><span class="title-level level-secondary">副高级</span></td>
+                            <td>所有教学岗位</td>
+                            <td>硕士以上学历，5年以上教学经验</td>
+                            <td>56</td>
+                            <td><span class="status-enabled">启用</span></td>
+                            <td>
+                                <button class="layui-btn layui-btn-xs" lay-event="edit">编辑</button>
+                                <button class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>讲师</td>
+                            <td><span class="title-level level-intermediate">中级</span></td>
+                            <td>所有教学岗位</td>
+                            <td>硕士以上学历，2年以上教学经验</td>
+                            <td>124</td>
+                            <td><span class="status-enabled">启用</span></td>
+                            <td>
+                                <button class="layui-btn layui-btn-xs" lay-event="edit">编辑</button>
+                                <button class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>助教</td>
+                            <td><span class="title-level level-junior">初级</span></td>
+                            <td>所有教学岗位</td>
+                            <td>本科以上学历</td>
+                            <td>89</td>
+                            <td><span class="status-enabled">启用</span></td>
+                            <td>
+                                <button class="layui-btn layui-btn-xs" lay-event="edit">编辑</button>
+                                <button class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>研究员</td>
+                            <td><span class="title-level level-primary">正高级</span></td>
+                            <td>所有研究岗位</td>
+                            <td>博士学历，10年以上研究经验</td>
+                            <td>15</td>
+                            <td><span class="status-disabled">禁用</span></td>
+                            <td>
+                                <button class="layui-btn layui-btn-xs" lay-event="edit">编辑</button>
+                                <button class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- 分页 -->
+                <div class="layui-box layui-laypage layui-laypage-default" id="pagination">
+                    <a href="javascript:;" class="layui-laypage-prev layui-disabled">上一页</a>
+                    <span class="layui-laypage-curr"><em class="layui-laypage-em"></em><em>1</em></span>
+                    <a href="javascript:;">2</a>
+                    <a href="javascript:;">3</a>
+                    <span class="layui-laypage-spr">…</span>
+                    <a href="javascript:;">12</a>
+                    <a href="javascript:;" class="layui-laypage-next">下一页</a>
+                    <span class="layui-laypage-count">共 50 条</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增/编辑职称弹窗 -->
+    <div class="layui-layer layui-layer-page" id="titleModal" style="display: none; width: 550px; margin-left: -275px;">
+        <div class="layui-layer-title">
+            <span id="modalTitle">新增教师职称</span>
+            <a class="layui-layer-ico layui-layer-close layui-layer-close1" id="closeModal"></a>
+        </div>
+        <div class="layui-layer-content" style="padding: 20px;">
+            <form class="layui-form" lay-filter="titleForm">
+                <input type="hidden" name="id" id="titleId">
+
+                <div class="layui-form-item">
+                    <label class="layui-form-label">职称名称 <span style="color: #FF5722;">*</span></label>
+                    <div class="layui-input-block">
+                        <input type="text" name="titleName" id="titleName" required lay-verify="required" placeholder="请输入职称名称" autocomplete="off" class="layui-input">
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <label class="layui-form-label">职称等级 <span style="color: #FF5722;">*</span></label>
+                    <div class="layui-input-block">
+                        <select name="level" id="level" required lay-verify="required">
+                            <option value="">请选择职称等级</option>
+                            <option value="1">正高级</option>
+                            <option value="2">副高级</option>
+                            <option value="3">中级</option>
+                            <option value="4">初级</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <label class="layui-form-label">适用岗位 <span style="color: #FF5722;">*</span></label>
+                    <div class="layui-input-block">
+                        <input type="text" name="applicablePost" id="applicablePost" required lay-verify="required" placeholder="请输入适用岗位" autocomplete="off" class="layui-input">
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <label class="layui-form-label">所需条件</label>
+                    <div class="layui-input-block">
+                        <textarea name="requirements" id="requirements" placeholder="请输入职称评定所需条件" class="layui-textarea" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <label class="layui-form-label">晋升年限</label>
+                    <div class="layui-input-block">
+                        <div class="layui-input-inline" style="width: 100px;">
+                            <input type="number" name="promotionYears" id="promotionYears" min="0" placeholder="年" autocomplete="off" class="layui-input">
+                        </div>
+                        <span class="layui-form-mid">从低一级职称晋升所需年限</span>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <label class="layui-form-label">状态 <span style="color: #FF5722;">*</span></label>
+                    <div class="layui-input-block">
+                        <input type="radio" name="status" value="1" title="启用" checked>
+                        <input type="radio" name="status" value="0" title="禁用">
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="layui-layer-btn layui-layer-btn-">
+            <button class="layui-layer-btn0 layui-btn" id="saveTitleBtn">保存</button>
+            <button class="layui-layer-btn1 layui-btn layui-btn-primary" id="cancelBtn">取消</button>
+        </div>
+    </div>
+
+    <script>
+        layui.use(['element', 'form', 'layer', 'laypage'], function() {
+          var element = layui.element;
+          var form = layui.form;
+          var layer = layui.layer;
+          var laypage = layui.laypage;
+
+          // 渲染分页
+          laypage.render({
+            elem: 'pagination'
+            ,count: 50 // 数据总数
+            ,limit: 10 // 每页显示条数
+            ,limits: [5, 10, 15, 20]
+            ,layout: ['prev', 'page', 'next', 'count', 'limit']
+            ,jump: function(obj, first) {
+              //obj包含了当前分页的所有参数，比如：
+              console.log('当前页: '+ obj.curr);
+              console.log('当前每页条数: '+ obj.limit);
+
+              //首次不执行
+              if(!first){
+                //执行实际分页查询
+                layer.msg('切换到第 ' + obj.curr + ' 页');
+              }
+            }
+          });
+
+          // 搜索按钮点击事件
+          document.getElementById('searchBtn').addEventListener('click', function() {
+            var title = document.getElementById('searchTitle').value;
+            var level = document.getElementById('searchLevel').value;
+            var status = document.getElementById('searchStatus').value;
+
+            console.log('搜索条件:', {
+              title: title,
+              level: level,
+              status: status
+            });
+
+            layer.msg('执行搜索操作');
+          });
+
+          // 重置按钮点击事件
+          document.getElementById('resetBtn').addEventListener('click', function() {
+            document.getElementById('searchTitle').value = '';
+            document.getElementById('searchLevel').value = '';
+            document.getElementById('searchStatus').value = '';
+            form.render('select'); // 重新渲染下拉框
+          });
+
+          // 新增职称按钮点击事件
+          document.getElementById('addTitleBtn').addEventListener('click', function() {
+            // 重置表单
+            document.getElementById('titleForm').reset();
+            document.getElementById('titleId').value = '';
+            document.getElementById('modalTitle').textContent = '新增教师职称';
+
+            // 显示弹窗
+            document.getElementById('titleModal').style.display = 'block';
+            form.render('radio'); // 重新渲染单选框
+          });
+
+          // 关闭弹窗
+          document.getElementById('closeModal').addEventListener('click', function() {
+            document.getElementById('titleModal').style.display = 'none';
+          });
+
+          // 取消按钮
+          document.getElementById('cancelBtn').addEventListener('click', function() {
+            document.getElementById('titleModal').style.display = 'none';
+          });
+
+          // 保存职称信息
+          document.getElementById('saveTitleBtn').addEventListener('click', function() {
+            // 验证表单
+            var titleName = document.getElementById('titleName').value;
+            var level = document.getElementById('level').value;
+            var applicablePost = document.getElementById('applicablePost').value;
+
+            if (!titleName) {
+              layer.tips('请输入职称名称', '#titleName', {tips: 1});
+              return;
+            }
+
+            if (!level) {
+              layer.tips('请选择职称等级', '#level', {tips: 1});
+              return;
+            }
+
+            if (!applicablePost) {
+              layer.tips('请输入适用岗位', '#applicablePost', {tips: 1});
+              return;
+            }
+
+            // 获取表单数据
+            var id = document.getElementById('titleId').value;
+            var data = {
+              id: id,
+              titleName: titleName,
+              level: level,
+              applicablePost: applicablePost,
+              requirements: document.getElementById('requirements').value,
+              promotionYears: document.getElementById('promotionYears').value,
+              status: document.querySelector('input[name="status"]:checked').value
+            };
+
+            console.log('保存职称数据:', data);
+
+            // 模拟保存操作
+            if (id) {
+              layer.msg('职称更新成功', {icon: 1});
+            } else {
+              layer.msg('职称添加成功', {icon: 1});
+            }
+
+            // 关闭弹窗
+            document.getElementById('titleModal').style.display = 'none';
+          });
+
+          // 表格行操作事件
+          // 为了演示，这里使用事件委托处理编辑和删除按钮
+          document.querySelector('.layui-table').addEventListener('click', function(e) {
+            var target = e.target;
+            var tr = target.closest('tr');
+
+            if (!tr) return;
+
+            // 编辑按钮点击
+            if (target.hasAttribute('lay-event') && target.getAttribute('lay-event') === 'edit') {
+              var id = tr.children[0].textContent;
+              var titleName = tr.children[1].textContent;
+
+              // 填充表单
+              document.getElementById('titleId').value = id;
+              document.getElementById('titleName').value = titleName;
+
+              // 根据等级文本设置下拉框
+              var levelText = tr.children[2].textContent;
+              var levelValue = '1'; // 默认正高级
+              if (levelText === '副高级') levelValue = '2';
+              else if (levelText === '中级') levelValue = '3';
+              else if (levelText === '初级') levelValue = '4';
+              document.getElementById('level').value = levelValue;
+
+              // 适用岗位
+              document.getElementById('applicablePost').value = tr.children[3].textContent;
+
+              // 设置弹窗标题
+              document.getElementById('modalTitle').textContent = '编辑教师职称';
+
+              // 显示弹窗
+              document.getElementById('titleModal').style.display = 'block';
+              form.render('select'); // 重新渲染下拉框
+            }
+
+            // 删除按钮点击
+            if (target.hasAttribute('lay-event') && target.getAttribute('lay-event') === 'del') {
+              var id = tr.children[0].textContent;
+              var titleName = tr.children[1].textContent;
+
+              layer.confirm('确定要删除 "' + titleName + '" 吗？', {
+                title: '删除确认',
+                btn: ['确定', '取消']
+              }, function(index) {
+                // 模拟删除操作
+                console.log('删除职称 ID:', id);
+                tr.remove();
+                layer.close(index);
+                layer.msg('职称已删除', {icon: 1});
+              });
+            }
+          });
+        });
+    </script>
+</body>
+</html>

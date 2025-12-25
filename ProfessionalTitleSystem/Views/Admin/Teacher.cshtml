@@ -1,0 +1,720 @@
+﻿@model PageData
+@{
+    Layout = null;
+    ViewData["Title"] = "教师管理";
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <style>
+        .layui-card {
+            margin: 15px;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .search-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .status-tag {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #fff;
+        }
+
+        .status-valid {
+            background-color: #52c41a;
+        }
+
+        .status-expired {
+            background-color: #f5222d;
+        }
+
+        .status-soon {
+            background-color: #faad14;
+        }
+
+        .export-btn-group {
+            display: flex;
+            gap: 5px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -10px 15px;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 250px;
+            padding: 0 10px;
+            box-sizing: border-box;
+        }
+
+        .layui-form-label {
+            width: 100px;
+        }
+
+        .layui-input-block {
+            margin-left: 130px;
+        }
+
+        .full-width {
+            flex: 0 0 100%;
+        }
+
+        .textarea-group .layui-input-block {
+            margin-left: 130px;
+        }
+
+        .layui-textarea {
+            min-height: 100px;
+        }
+
+        .btn-group {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+            .btn-group .layui-btn {
+                margin: 0 8px;
+            }
+        /* 适配弹出层的样式 */
+        #addForm {
+            display: none;
+            padding: 20px;
+        }
+
+
+    </style>
+    <!-- 引入Layui CSS -->
+    <link rel="stylesheet" href="~/lib/layui2.9.14/css/layui.css">
+    <!-- 引入Font Awesome -->
+    <link rel="stylesheet" href="~/lib/fontawesome4.7.0/css/font-awesome.min.css">
+</head>
+<body>
+    <div class="layui-container" style="margin-top: 15px; width:100%;">
+        <div class="layui-card">
+            <div class="layui-card-body">
+                <!-- 表格头部：操作按钮和搜索 -->
+                <div class="table-header">
+                    <div>
+                        <button class="layui-btn layui-btn-danger" id="batchDelete" style="margin-left: 10px;">
+                            <i class="fa fa-trash"></i> 批量删除
+                        </button>
+                        <button class="layui-btn layui-btn-primary" id="addCert" style="margin-left: 10px;">
+                            <i class="fa fa-trash"></i> 新增教师
+                        </button>
+                    </div>
+
+                    <div class="search-group layui-form">
+                        <input type="text" name="searchKey" placeholder="证书名称/域名" class="layui-input" style="width: 220px;">
+                        <select name="statusFilter" lay-search>
+                            <option value="">所有状态</option>
+                            <option value="valid">有效</option>
+                            <option value="expired">已过期</option>
+                            <option value="soon">即将过期</option>
+                        </select>
+                        <button class="layui-btn" lay-submit lay-filter="searchBtn">
+                            <i class="fa fa-search"></i> 搜索
+                        </button>
+
+                        <!-- 导出按钮组 -->
+                        <div class="export-btn-group">
+                            <button class="layui-btn layui-btn-primary" id="exportExcel">
+                                <i class="fa fa-file-excel-o"></i> 导出Excel
+                            </button>
+                            <button class="layui-btn layui-btn-primary" id="exportCSV">
+                                <i class="fa fa-file-text-o"></i> 导出CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 证书表格 -->
+                <table id="teacherTable" class="layui-table" lay-filter="teacherTable"></table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 状态模板 -->
+    <script type="text/html" id="statusTpl">
+        {{#  if(d.status === 'valid'){ }}
+          <span class="status-tag status-valid">有效</span>
+        {{#  } else if(d.status === 'expired'){ }}
+          <span class="status-tag status-expired">已过期</span>
+        {{#  } else { }}
+          <span class="status-tag status-soon">即将过期</span>
+        {{#  } }}
+    </script>
+
+    <!-- 操作按钮模板 -->
+    <script type="text/html" id="barTool">
+        <button class="layui-btn layui-btn-primary layui-btn-xs" lay-event="reset">重置密码</button>
+        <button class="layui-btn layui-btn-primary layui-btn-xs" lay-event="view">查看</button>
+        <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="edit">编辑</button>
+        <button class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</button>
+    </script>
+
+    <!-- 弹出窗口内容 -->
+    <div id="addForm">
+        <form class="layui-form" lay-filter="infoForm">
+            <!-- 第一行 -->
+            <div class="form-row">
+                <div class="form-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">真实姓名</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="realName" required lay-verify="required"
+                                   placeholder="请输入真实姓名" class="layui-input">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">拼音</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="pinyin" placeholder="请输入拼音" class="layui-input">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">身份证号</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="idCard" lay-verify="idcard"
+                                   placeholder="请输入身份证号" class="layui-input">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">性别</label>
+                        <div class="layui-input-block">
+                            <input type="radio" name="gender" value="男" title="男" checked>
+                            <input type="radio" name="gender" value="女" title="女">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第二行 -->
+            <div class="form-row">
+                <div class="form-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">事业部</label>
+                        <div class="layui-input-block">
+                            <select name="BusinessDeptId" class="layui-select" asp-items="ViewBag.BusinessList"></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">学院</label>
+                        <div class="layui-input-block">
+                            <select name="SchoolId" class="layui-select" asp-items="ViewBag.SchoolList"></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">手机</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="phone" lay-verify="phone"
+                                   placeholder="请输入手机号" class="layui-input">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">入司日期</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="entryDate" lay-verify="date"
+                                   placeholder="请选择入司日期" class="layui-input" id="entryDate">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第三行 -->
+            <div class="form-row">
+                <div class="form-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">聘用日期</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="hireDate" lay-verify="date"
+                                   placeholder="请选择聘用日期" class="layui-input" id="hireDate">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">岗位</label>
+                        <div class="layui-input-block">
+                            <select name="PosterId" class="layui-select" asp-items="ViewBag.PosterList"></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">部门</label>
+                        <div class="layui-input-block">
+                            <select name="DeptId" class="layui-select" asp-items="ViewBag.DeptList"></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">兼职岗位</label>
+                        <div class="layui-input-block">
+                            <select name="OtherPosterId" class="layui-select" asp-items="ViewBag.OtherPosterList"></select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第四行 -->
+            <div class="form-row">
+                <div class="form-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">职称</label>
+                        <div class="layui-input-block">
+                            <select name="OtherPosterId" class="layui-select" asp-items="ViewBag.OtherPosterList"></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">邮箱</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="email" lay-verify="email"
+                                   placeholder="请输入邮箱" class="layui-input">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">籍贯</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="nativePlace" placeholder="请输入籍贯" class="layui-input">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">家庭住址</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="homeAddress" placeholder="请输入家庭住址" class="layui-input">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第五行 -->
+            <div class="form-row">
+                <div class="form-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">用户类型</label>
+                        <div class="layui-input-block">
+                            <select name="OtherPosterId" class="layui-select" asp-items="ViewBag.OtherPosterList"></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">账号状态</label>
+                        <div class="layui-input-block">
+                            <input type="radio" name="accountStatus" value="1" title="可用" checked>
+                            <input type="radio" name="accountStatus" value="0" title="禁用">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">工匠职称</label>
+                        <div class="layui-input-block">
+                            <select name="OtherPosterId" class="layui-select" asp-items="ViewBag.OtherPosterList"></select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第六行 - 多行文本 -->
+            <div class="form-row full-width">
+                <div class="form-group textarea-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">主要业绩</label>
+                        <div class="layui-input-block">
+                            <textarea name="mainAchievements" placeholder="请输入主要业绩" class="layui-textarea"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第七行 - 多行文本 -->
+            <div class="form-row full-width">
+                <div class="form-group textarea-group">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">工作总结</label>
+                        <div class="layui-input-block">
+                            <textarea name="workSummary" placeholder="请输入工作总结" class="layui-textarea"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 按钮组 -->
+            <div class="btn-group">
+                <button class="layui-btn" lay-submit lay-filter="submitForm">
+                    <i class="fa fa-check"></i> 提交
+                </button>
+                <button type="reset" class="layui-btn layui-btn-primary">
+                    <i class="fa fa-refresh"></i> 重置
+                </button>
+                <button type="button" class="layui-btn layui-btn-danger" id="cancelBtn">
+                    <i class="fa fa-times"></i> 取消
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 引入Layui JS -->
+    <script src="~/lib/layui/layui.js"></script>
+    <!-- 引入SheetJS用于导出Excel -->
+    <script src="~/lib/xlsx.full.min.js"></script>
+
+    <script>
+        layui.use(['table', 'form', 'layer'], function() {
+          var table = layui.table;
+          var form = layui.form;
+          var layer = layui.layer;
+          var $ = layui.jquery;
+
+                  // 绑定提交按钮事件
+          document.getElementById('addCert').addEventListener('click', function() {
+              popupIndex = layer.open({
+                  type: 1,
+                  title: '<i class="fa fa-user-plus"></i> 添加信息',
+                  content: $('#addForm'),
+                  area: ['1200px', 'auto'],
+                  maxmin: true,
+                  shade: 0.3,
+                  scrollbar: false, // 禁止浏览器滚动
+                  success: function(layero, index) {
+                    // 弹出层打开后的回调
+                    form.render(); // 重新渲染表单，确保样式正确
+                  }
+                });
+          });
+
+            // 监听提交
+            form.on('submit(submitForm)', function(data) {
+              // 模拟提交数据
+              console.log('表单数据：', data.field);
+
+              // 实际应用中这里会发送AJAX请求到后端
+              layer.load(2);
+              setTimeout(function() {
+                layer.closeAll('loading');
+                layer.msg('提交成功！', {icon: 1, time: 1500}, function() {
+                  layer.close(popupIndex); // 关闭弹出层
+                });
+              }, 1000);
+
+              return false; // 阻止表单跳转
+            });
+
+            // 取消按钮事件
+            document.getElementById('cancelBtn').addEventListener('click', function() {
+              layer.confirm('确定要取消吗？未保存的数据将丢失。', {
+                icon: 3,
+                title: '提示'
+              }, function(index) {
+                layer.close(index);
+                layer.close(popupIndex); // 关闭弹出层
+              });
+            });
+
+          // 渲染表格
+          var tableIns = table.render({
+            type:2,
+            id:"teacherTable",
+            elem: '#teacherTable',
+            url: "/Teacher/FindTeacher",
+            page: true,
+            limit: 10,
+            limits: [5, 10, 15, 20],
+            cols: [[
+              {type: 'checkbox'},
+              {type:"numbers", title: '序号'},
+              {field: 'realName', title: '姓名'},
+              {field: 'gender', title: '性别',width:60},
+              {field: '', title: '事业部',templet:function(d){ return d.businessDept.businessName}},
+              {field: '', title: '院校',templet:function(d){ return d.schoolInfo.schoolName}},
+              {field: 'deptId', title: '部门',templet:function(d){ return d.department.deptName}},
+              {field: 'posterId', title: '岗位',templet:function(d){ return d.poster.posterName}},
+              {field: 'otherPosterId', title: '兼职岗位',templet:function(d){ return d.otherPoster==null?"无":d.otherPoster.posterName}},
+              {field: 'phone', title: '电话'},
+              {field: '', title: '入司日期', sort: true,templet:function(d){return d.joinDate.substr(0,10);}},
+              {field: 'levelId', title: '职称',templet:function(d){ return d.titleLevel.levelName},width:90},
+              {field: 'stat', title: '状态',width:60},
+              {fixed: 'right', title: '操作', toolbar: '#barTool', width: 240}
+            ]],
+            text: {
+              none: '暂无数据'
+            }
+          });
+
+          //表格工具条事件（查看/编辑/删除）
+              table.on('tool(teacherTable)', function(obj) {
+                var data = obj.data; // 当前行数据
+                var event = obj.event; // 事件类型
+                if (event === 'view') {
+                  // 查看
+                  viewDetail(data);
+                } else if (event === 'edit') {
+                  // 编辑
+                  openFormModal(data, '编辑员工');
+                } else if (event === 'del') {
+                  // 删除
+                  deleteData(data.eduId);
+                } else if (event === 'reset') {
+                  // 重置密码
+                  resetPWD(data.userId);
+                }
+              });
+
+              function resetPWD(id){
+                if (id) {
+                  layer.confirm('确定要重置密码吗？', {icon: 3, title: '提示',fixed:false,shade:0.3}, function(index) {
+                    // 1. 调用后端删除接口
+                    fetch(`/Teacher/ResetPwd?id=${id}`, {
+                      method: 'get'
+                    })
+                    .then(response => response.json())
+                    .then(res => {
+                      res=JSON.parse(res);
+                      if (res.stat) { // 假设后端返回 {code:0, msg:"成功"}
+                        layer.msg(res.content, {icon: 1,time:2000,fixed:false,shade:0.3});
+                      } else {
+                        layer.msg('重置密码失败：' + res.msg, {icon: 5});
+                      }
+                    })
+                    .catch(err => {
+                        // console.log(err)
+                      layer.msg('网络错误', {icon: 5});
+                    });
+                  });
+                }
+            }
+
+
+          // 搜索功能
+          form.on('submit(searchBtn)', function(data) {
+            var key = data.field.searchKey.toLowerCase();
+            var status = data.field.statusFilter;
+
+            var filtered = certData.filter(function(item) {
+              var matchKey = !key ||
+                            item.name.toLowerCase().includes(key) ||
+                            item.domain.toLowerCase().includes(key);
+              var matchStatus = !status || item.status === status;
+              return matchKey && matchStatus;
+            });
+
+            tableIns.reload({
+              data: filtered,
+              page: {curr: 1}
+            });
+            return false;
+          });
+
+          // 保存证书
+          form.on('submit(saveCert)', function(data) {
+            var cert = data.field;
+
+            // 计算状态
+            var today = new Date();
+            var endDate = new Date(cert.endDate);
+
+            if (endDate < today) {
+              cert.status = 'expired';
+            } else {
+              var thirtyDaysLater = new Date();
+              thirtyDaysLater.setDate(today.getDate() + 30);
+              cert.status = endDate <= thirtyDaysLater ? 'soon' : 'valid';
+            }
+
+            // 新增或更新
+            if (!cert.id) {
+              cert.id = certData.length > 0 ? Math.max(...certData.map(item => item.id)) + 1 : 1;
+              certData.unshift(cert);
+              layer.msg('新增成功');
+            } else {
+              var index = certData.findIndex(item => item.id == cert.id);
+              if (index !== -1) {
+                certData[index] = cert;
+                layer.msg('更新成功');
+              }
+            }
+
+            tableIns.reload({data: certData});
+            layer.closeAll('page');
+            return false;
+          });
+
+          // 表格工具事件
+          table.on('tool(certTable)', function(obj) {
+            var data = obj.data;
+
+            if (obj.event === 'view') {
+              // 查看详情
+              layer.alert(`
+                <div style="padding: 10px;">
+                  <p><strong>证书ID：</strong>${data.id}</p>
+                  <p><strong>证书名称：</strong>${data.name}</p>
+                  <p><strong>绑定域名：</strong>${data.domain}</p>
+                  <p><strong>颁发机构：</strong>${data.issuer}</p>
+                  <p><strong>生效日期：</strong>${data.startDate}</p>
+                  <p><strong>过期日期：</strong>${data.endDate}</p>
+                  <p><strong>状态：</strong>${
+                    data.status === 'valid' ? '有效' :
+                    data.status === 'expired' ? '已过期' : '即将过期'
+                  }</p>
+                </div>
+              `, {title: '证书详情'});
+
+            } else if (obj.event === 'edit') {
+              // 编辑
+              form.val('certFormFilter', data);
+              layer.open({
+                type: 1,
+                title: '编辑证书',
+                content: document.getElementById('certForm'),
+                area: ['500px', 'auto'],
+                shade: 0.3
+              });
+
+            } else if (obj.event === 'del') {
+              // 删除
+              layer.confirm('确定删除该证书吗？', function(index) {
+                var delIdx = certData.findIndex(item => item.id == data.id);
+                if (delIdx !== -1) {
+                  certData.splice(delIdx, 1);
+                  tableIns.reload({data: certData});
+                  layer.msg('删除成功');
+                }
+                layer.close(index);
+              });
+            }
+          });
+
+          // 批量删除
+          document.getElementById('batchDelete').addEventListener('click', function() {
+            var checkStatus = table.checkStatus('certTable');
+            if (checkStatus.data.length === 0) {
+              layer.msg('请选择要删除的证书', {icon: 2});
+              return;
+            }
+
+            layer.confirm(`确定删除选中的${checkStatus.data.length}个证书吗？`, function(index) {
+              var ids = checkStatus.data.map(item => item.id);
+              certData = certData.filter(item => !ids.includes(item.id));
+              tableIns.reload({data: certData});
+              layer.msg(`已删除${checkStatus.data.length}个证书`);
+              layer.close(index);
+            });
+          });
+
+          // 导出Excel
+          document.getElementById('exportExcel').addEventListener('click', function() {
+            // 准备导出数据（转换状态为中文）
+            var exportData = certData.map(item => {
+              let statusText = '未知';
+              switch(item.status) {
+                case 'valid': statusText = '有效'; break;
+                case 'expired': statusText = '已过期'; break;
+                case 'soon': statusText = '即将过期'; break;
+              }
+              return {
+                'ID': item.id,
+                '证书名称': item.name,
+                '绑定域名': item.domain,
+                '颁发机构': item.issuer,
+                '生效日期': item.startDate,
+                '过期日期': item.endDate,
+                '状态': statusText
+              };
+            });
+
+            // 创建工作簿和工作表
+            const ws = XLSX.utils.json_to_sheet(exportData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "证书列表");
+
+            // 导出文件
+            XLSX.writeFile(wb, `证书列表_${new Date().toLocaleDateString().replace(/\//g, '-')}.xlsx`);
+            layer.msg('Excel导出成功');
+          });
+
+          // 导出CSV
+          document.getElementById('exportCSV').addEventListener('click', function() {
+            // 准备CSV数据
+            let csvContent = "ID,证书名称,绑定域名,颁发机构,生效日期,过期日期,状态\n";
+
+            certData.forEach(item => {
+              let statusText = '未知';
+              switch(item.status) {
+                case 'valid': statusText = '有效'; break;
+                case 'expired': statusText = '已过期'; break;
+                case 'soon': statusText = '即将过期'; break;
+              }
+
+              // 处理可能包含逗号的字段
+              const fields = [
+                item.id,
+                `"${item.name.replace(/"/g, '""')}"`,
+                `"${item.domain.replace(/"/g, '""')}"`,
+                `"${item.issuer.replace(/"/g, '""')}"`,
+                item.startDate,
+                item.endDate,
+                statusText
+              ];
+
+              csvContent += fields.join(',') + "\n";
+            });
+
+            // 创建并下载CSV文件
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `证书列表_${new Date().toLocaleDateString().replace(/\//g, '-')}.csv`);
+            a.style.visibility = 'hidden';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            layer.msg('CSV导出成功');
+          });
+        });
+    </script>
+</body>
+</html>

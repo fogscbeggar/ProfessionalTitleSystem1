@@ -1,0 +1,473 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "证书管理";
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <style>
+        .layui-card {
+            margin: 15px;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .search-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .status-tag {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #fff;
+        }
+
+        .status-valid {
+            background-color: #52c41a;
+        }
+
+        .status-expired {
+            background-color: #f5222d;
+        }
+
+        .status-soon {
+            background-color: #faad14;
+        }
+
+        .export-btn-group {
+            display: flex;
+            gap: 5px;
+        }
+    </style>
+    <!-- 引入Layui CSS -->
+    <link rel="stylesheet" href="~/lib/layui2.9.14/css/layui.css">
+    <!-- 引入Font Awesome -->
+    <link rel="stylesheet" href="~/lib/fontawesome4.7.0/css/font-awesome.min.css">
+</head>
+<body>
+    <div class="layui-container" style="margin-top: 15px; width:100%;">
+        <div class="layui-card">
+            <div class="layui-card-body">
+                <!-- 表格头部：操作按钮和搜索 -->
+                <div class="table-header">
+                    <div>
+                        <button class="layui-btn layui-btn-danger" id="batchDelete" style="margin-left: 10px;">
+                            <i class="fa fa-trash"></i> 批量删除
+                        </button>
+                    </div>
+
+                    <div class="search-group layui-form">
+                        <input type="text" name="searchKey" placeholder="证书名称/域名" class="layui-input" style="width: 220px;">
+                        <select name="statusFilter" lay-search>
+                            <option value="">所有状态</option>
+                            <option value="valid">有效</option>
+                            <option value="expired">已过期</option>
+                            <option value="soon">即将过期</option>
+                        </select>
+                        <button class="layui-btn" lay-submit lay-filter="searchBtn">
+                            <i class="fa fa-search"></i> 搜索
+                        </button>
+
+                        <!-- 导出按钮组 -->
+                        <div class="export-btn-group">
+                            <button class="layui-btn layui-btn-primary" id="exportExcel">
+                                <i class="fa fa-file-excel-o"></i> 导出Excel
+                            </button>
+                            <button class="layui-btn layui-btn-primary" id="exportCSV">
+                                <i class="fa fa-file-text-o"></i> 导出CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 证书表格 -->
+                <table class="layui-table" lay-size="sm" lay-filter="certTable">
+                    <thead>
+                        <tr>
+                            <th lay-data="{type:'checkbox'}"></th>
+                            <th lay-data="{field:'id', width:80, sort:true}">ID</th>
+                            <th lay-data="{field:'name', width:200}">证书名称</th>
+                            <th lay-data="{field:'domain', width:200}">绑定域名</th>
+                            <th lay-data="{field:'issuer', width:160}">颁发机构</th>
+                            <th lay-data="{field:'startDate', width:140}">生效日期</th>
+                            <th lay-data="{field:'endDate', width:140, sort:true}">过期日期</th>
+                            <th lay-data="{field:'status', width:100, templet: '#statusTpl'}">状态</th>
+                            <th lay-data="{fixed:'right', width:160, toolbar: '#barTool'}">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 数据通过JS动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 状态模板 -->
+    <script type="text/html" id="statusTpl">
+        {{#  if(d.status === 'valid'){ }}
+          <span class="status-tag status-valid">有效</span>
+        {{#  } else if(d.status === 'expired'){ }}
+          <span class="status-tag status-expired">已过期</span>
+        {{#  } else { }}
+          <span class="status-tag status-soon">即将过期</span>
+        {{#  } }}
+    </script>
+
+    <!-- 操作按钮模板 -->
+    <script type="text/html" id="barTool">
+        <button class="layui-btn layui-btn-primary layui-btn-xs" lay-event="view">查看</button>
+        <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="edit">编辑</button>
+        <button class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</button>
+    </script>
+
+    <!-- 证书表单弹窗 -->
+    <div class="layui-modal" id="certForm" style="display: none;">
+        <div class="layui-modal-title">证书信息</div>
+        <div class="layui-modal-content" style="padding: 20px;">
+            <form class="layui-form" lay-filter="certFormFilter">
+                <input type="hidden" name="id">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">证书名称</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="name" required lay-verify="required" placeholder="请输入证书名称" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">绑定域名</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="domain" required lay-verify="required" placeholder="请输入绑定域名" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">颁发机构</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="issuer" required lay-verify="required" placeholder="请输入颁发机构" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">生效日期</label>
+                    <div class="layui-input-block">
+                        <input type="date" name="startDate" required lay-verify="required" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">过期日期</label>
+                    <div class="layui-input-block">
+                        <input type="date" name="endDate" required lay-verify="required" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-input-block">
+                        <button class="layui-btn" lay-submit lay-filter="saveCert">保存</button>
+                        <button type="button" class="layui-btn layui-btn-primary" id="cancelBtn">取消</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 引入Layui JS -->
+    <script src="~/lib/layui/layui.js"></script>
+    <!-- 引入SheetJS用于导出Excel -->
+    <script src="~/lib/xlsx.full.min.js"></script>
+
+    <script>
+        layui.use(['table', 'form', 'layer','jquery'], function() {
+          var table = layui.table;
+          var form = layui.form;
+          var layer = layui.layer;
+          var $=layui.jquery;
+
+          // 模拟证书数据
+          var certData = [
+            {
+              id: 1,
+              name: "企业官网SSL证书",
+              domain: "www.example.com",
+              issuer: "Symantec",
+              startDate: "2023-01-15",
+              endDate: "2024-01-15",
+              status: "valid"
+            },
+            {
+              id: 2,
+              name: "移动端API证书",
+              domain: "api.example.com",
+              issuer: "GeoTrust",
+              startDate: "2022-11-20",
+              endDate: "2023-11-20",
+              status: "expired"
+            },
+            {
+              id: 3,
+              name: "客户端认证证书",
+              domain: "client.example.com",
+              issuer: "Comodo",
+              startDate: "2023-03-10",
+              endDate: "2023-12-10",
+              status: "soon"
+            },
+            {
+              id: 4,
+              name: "代码签名证书",
+              domain: "sign.example.com",
+              issuer: "DigiCert",
+              startDate: "2023-05-05",
+              endDate: "2024-05-05",
+              status: "valid"
+            },
+            {
+              id: 5,
+              name: "文档签名证书",
+              domain: "docs.example.com",
+              issuer: "GlobalSign",
+              startDate: "2023-02-28",
+              endDate: "2024-02-28",
+              status: "valid"
+            }
+          ];
+
+          // 渲染表格
+          var tableIns = table.render({
+            elem: '.layui-table',
+            data: certData,
+            page: true,
+            limit: 10,
+            limits: [5, 10, 15, 20],
+            cols: [[
+              {type: 'checkbox'},
+              {field: 'id', title: 'ID', sort: true},
+              {field: 'name', title: '证书名称'},
+              {field: 'domain', title: '绑定域名'},
+              {field: 'issuer', title: '颁发机构'},
+              {field: 'startDate', title: '生效日期'},
+              {field: 'endDate', title: '过期日期', sort: true},
+              {field: 'status', title: '状态', templet: '#statusTpl'},
+              {fixed: 'right', title: '操作', toolbar: '#barTool'}
+            ]]
+          });
+
+          // 新增证书
+          $("#addCert").('click', function() {
+            form.reset();
+            document.querySelector('input[name="id"]').value = '';
+            layer.open({
+              type: 1,
+              title: '新增证书',
+              content: '#certForm',
+              area: ['500px', 'auto'],
+              shade: 0.3
+            });
+          });
+
+          // 取消按钮
+          document.getElementById('cancelBtn').addEventListener('click', function() {
+            layer.closeAll('page');
+          });
+
+          // 搜索功能
+          form.on('submit(searchBtn)', function(data) {
+            var key = data.field.searchKey.toLowerCase();
+            var status = data.field.statusFilter;
+
+            var filtered = certData.filter(function(item) {
+              var matchKey = !key ||
+                            item.name.toLowerCase().includes(key) ||
+                            item.domain.toLowerCase().includes(key);
+              var matchStatus = !status || item.status === status;
+              return matchKey && matchStatus;
+            });
+
+            tableIns.reload({
+              data: filtered,
+              page: {curr: 1}
+            });
+            return false;
+          });
+
+          // 保存证书
+          form.on('submit(saveCert)', function(data) {
+            var cert = data.field;
+
+            // 计算状态
+            var today = new Date();
+            var endDate = new Date(cert.endDate);
+
+            if (endDate < today) {
+              cert.status = 'expired';
+            } else {
+              var thirtyDaysLater = new Date();
+              thirtyDaysLater.setDate(today.getDate() + 30);
+              cert.status = endDate <= thirtyDaysLater ? 'soon' : 'valid';
+            }
+
+            // 新增或更新
+            if (!cert.id) {
+              cert.id = certData.length > 0 ? Math.max(...certData.map(item => item.id)) + 1 : 1;
+              certData.unshift(cert);
+              layer.msg('新增成功');
+            } else {
+              var index = certData.findIndex(item => item.id == cert.id);
+              if (index !== -1) {
+                certData[index] = cert;
+                layer.msg('更新成功');
+              }
+            }
+
+            tableIns.reload({data: certData});
+            layer.closeAll('page');
+            return false;
+          });
+
+          // 表格工具事件
+          table.on('tool(certTable)', function(obj) {
+            var data = obj.data;
+
+            if (obj.event === 'view') {
+              // 查看详情
+              layer.alert(`
+                <div style="padding: 10px;">
+                  <p><strong>证书ID：</strong>${data.id}</p>
+                  <p><strong>证书名称：</strong>${data.name}</p>
+                  <p><strong>绑定域名：</strong>${data.domain}</p>
+                  <p><strong>颁发机构：</strong>${data.issuer}</p>
+                  <p><strong>生效日期：</strong>${data.startDate}</p>
+                  <p><strong>过期日期：</strong>${data.endDate}</p>
+                  <p><strong>状态：</strong>${
+                    data.status === 'valid' ? '有效' :
+                    data.status === 'expired' ? '已过期' : '即将过期'
+                  }</p>
+                </div>
+              `, {title: '证书详情'});
+
+            } else if (obj.event === 'edit') {
+              // 编辑
+              form.val('certFormFilter', data);
+              layer.open({
+                type: 1,
+                title: '编辑证书',
+                content: '#certForm',
+                area: ['500px', 'auto'],
+                shade: 0.3
+              });
+
+            } else if (obj.event === 'del') {
+              // 删除
+              layer.confirm('确定删除该证书吗？', function(index) {
+                var delIdx = certData.findIndex(item => item.id == data.id);
+                if (delIdx !== -1) {
+                  certData.splice(delIdx, 1);
+                  tableIns.reload({data: certData});
+                  layer.msg('删除成功');
+                }
+                layer.close(index);
+              });
+            }
+          });
+
+          // 批量删除
+          document.getElementById('batchDelete').addEventListener('click', function() {
+            var checkStatus = table.checkStatus('certTable');
+            if (checkStatus.data.length === 0) {
+              layer.msg('请选择要删除的证书', {icon: 2});
+              return;
+            }
+
+            layer.confirm(`确定删除选中的${checkStatus.data.length}个证书吗？`, function(index) {
+              var ids = checkStatus.data.map(item => item.id);
+              certData = certData.filter(item => !ids.includes(item.id));
+              tableIns.reload({data: certData});
+              layer.msg(`已删除${checkStatus.data.length}个证书`);
+              layer.close(index);
+            });
+          });
+
+          // 导出Excel
+          document.getElementById('exportExcel').addEventListener('click', function() {
+            // 准备导出数据（转换状态为中文）
+            var exportData = certData.map(item => {
+              let statusText = '未知';
+              switch(item.status) {
+                case 'valid': statusText = '有效'; break;
+                case 'expired': statusText = '已过期'; break;
+                case 'soon': statusText = '即将过期'; break;
+              }
+              return {
+                'ID': item.id,
+                '证书名称': item.name,
+                '绑定域名': item.domain,
+                '颁发机构': item.issuer,
+                '生效日期': item.startDate,
+                '过期日期': item.endDate,
+                '状态': statusText
+              };
+            });
+
+            // 创建工作簿和工作表
+            const ws = XLSX.utils.json_to_sheet(exportData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "证书列表");
+
+            // 导出文件
+            XLSX.writeFile(wb, `证书列表_${new Date().toLocaleDateString().replace(/\//g, '-')}.xlsx`);
+            layer.msg('Excel导出成功');
+          });
+
+          // 导出CSV
+          document.getElementById('exportCSV').addEventListener('click', function() {
+            // 准备CSV数据
+            let csvContent = "ID,证书名称,绑定域名,颁发机构,生效日期,过期日期,状态\n";
+
+            certData.forEach(item => {
+              let statusText = '未知';
+              switch(item.status) {
+                case 'valid': statusText = '有效'; break;
+                case 'expired': statusText = '已过期'; break;
+                case 'soon': statusText = '即将过期'; break;
+              }
+
+              // 处理可能包含逗号的字段
+              const fields = [
+                item.id,
+                `"${item.name.replace(/"/g, '""')}"`,
+                `"${item.domain.replace(/"/g, '""')}"`,
+                `"${item.issuer.replace(/"/g, '""')}"`,
+                item.startDate,
+                item.endDate,
+                statusText
+              ];
+
+              csvContent += fields.join(',') + "\n";
+            });
+
+            // 创建并下载CSV文件
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `证书列表_${new Date().toLocaleDateString().replace(/\//g, '-')}.csv`);
+            a.style.visibility = 'hidden';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            layer.msg('CSV导出成功');
+          });
+        });
+    </script>
+</body>
+</html>

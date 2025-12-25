@@ -1,0 +1,491 @@
+@model IEnumerable<ProfessionalTitleSystem.Models.NoticeList>
+
+@{
+    Layout = null;
+    ViewData["Title"] = "公告管理";
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>公告列表 - 带附件功能</title>
+    <link rel="stylesheet" href="~/lib/layui2.9.14/css/layui.css">
+    <style>
+        body {
+            background-color: #f2f3f5;
+            padding: 15px;
+        }
+
+        .layui-card {
+            margin-bottom: 15px;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .status-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #fff;
+        }
+
+        .status-important {
+            background-color: #ff5722;
+        }
+
+        .status-normal {
+            background-color: #1e9fff;
+        }
+
+        .top-tag {
+            display: inline-block;
+            margin-right: 5px;
+            padding: 0 5px;
+            background-color: #ffb800;
+            color: #fff;
+            font-size: 12px;
+            border-radius: 2px;
+        }
+
+        .announcement-title {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .announcement-title:hover {
+                color: #1e9fff;
+                text-decoration: underline;
+            }
+
+        .attachment-btn {
+            margin-left: 5px;
+        }
+
+        .attachment-icon {
+            margin-right: 3px;
+        }
+
+        .attachment-list {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #eee;
+        }
+
+        .attachment-item {
+            display: inline-block;
+            margin-right: 15px;
+            margin-bottom: 5px;
+            color: #1e9fff;
+            cursor: pointer;
+        }
+
+            .attachment-item:hover {
+                text-decoration: underline;
+            }
+    </style>
+</head>
+<body>
+    <!-- 搜索区域 -->
+    <div class="search-bar layui-form">
+        <div class="layui-form-item">
+            <div class="layui-input-inline">
+                <input type="text" name="keyword" placeholder="请输入公告标题关键词" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-input-inline">
+                <select name="category">
+                    <option value="">全部类别</option>
+                    <option value="1">系统公告</option>
+                    <option value="2">活动通知</option>
+                    <option value="3">政策说明</option>
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-input-inline">
+                <select name="hasAttachment">
+                    <option value="">全部公告</option>
+                    <option value="1">有附件</option>
+                    <option value="0">无附件</option>
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <button class="layui-btn" lay-submit lay-filter="search">
+                <i class="layui-icon layui-icon-search"></i> 搜索
+            </button>
+            <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+        </div>
+    </div>
+
+    <!-- 公告列表表格 -->
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <table class="layui-table" lay-size="sm" lay-filter="announcementTable">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">序号</th>
+                        <th>公告标题</th>
+                        <th>类别</th>
+                        <th>发布时间</th>
+                        <th>状态</th>
+                        <th>附件</th>
+                        <th style="width: 160px;">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 表格数据将通过JS动态生成 -->
+                </tbody>
+            </table>
+
+            <!-- 分页控件 -->
+            <div id="pagination" style="text-align: right; margin-top: 15px;"></div>
+        </div>
+    </div>
+
+    <!-- 公告详情弹窗 -->
+    <div id="detailModal" style="display: none; padding: 20px;">
+        <div id="detailContent"></div>
+    </div>
+
+    <script src="~/lib/layui2.9.14/layui.js"></script>
+    <script>
+        layui.use(['form', 'layer', 'laypage'], function() {
+            var form = layui.form;
+            var layer = layui.layer;
+            var laypage = layui.laypage;
+            var $ = layui.jquery;
+
+            // 全局参数
+            var currentPage = 1;
+            var pageSize = 10;
+            var totalCount = 56; // 总记录数，实际项目中从接口获取
+
+            // 模拟公告数据（包含附件信息）
+            var announcements = [
+                {
+                    id: 1,
+                    title: "关于2024年国庆节放假安排的通知",
+                    category: "系统公告",
+                    categoryId: 1,
+                    content: "各位用户：根据国家法定节假日安排，结合本系统实际情况，现将2024年国庆节放假安排通知如下：10月1日至7日放假调休，共7天。10月8日（星期二）正常上班。放假期间，系统将暂停数据维护工作，紧急问题可联系值班电话：400-123-4567。由此带来的不便，敬请谅解！",
+                    publishTime: "2024-09-15 09:30:00",
+                    isTop: true,
+                    isImportant: true,
+                    attachments: [
+                        {id: 101, name: "2024国庆节放假安排表.xlsx", size: "245KB", url: "/attachments/holiday-2024.xlsx"},
+                        {id: 102, name: "值班人员名单.docx", size: "182KB", url: "/attachments/duty-list.docx"}
+                    ]
+                },
+                {
+                    id: 2,
+                    title: "系统升级维护通知",
+                    category: "系统公告",
+                    categoryId: 1,
+                    content: "为提升系统性能和安全性，本系统将于2024年9月20日23:00-次日02:00进行升级维护，期间可能无法正常访问。请提前做好工作安排，避免影响业务开展。维护完成后，系统将新增多项功能，感谢您的理解与支持！",
+                    publishTime: "2024-09-10 14:20:00",
+                    isTop: true,
+                    isImportant: false,
+                    attachments: [] // 无附件
+                },
+                {
+                    id: 3,
+                    title: "2024年度用户满意度调查活动开始啦",
+                    category: "活动通知",
+                    categoryId: 2,
+                    content: "亲爱的用户，为了给您提供更优质的服务，我们诚挚邀请您参与2024年度用户满意度调查。本次调查采用匿名方式进行，预计占用您5分钟时间。完成调查的用户有机会获得精美礼品一份，期待您的宝贵意见！",
+                    publishTime: "2024-09-05 10:15:00",
+                    isTop: false,
+                    isImportant: false,
+                    attachments: [
+                        {id: 103, name: "用户满意度调查问卷.docx", size: "320KB", url: "/attachments/survey.docx"}
+                    ]
+                },
+                {
+                    id: 4,
+                    title: "新功能上线说明：数据导出优化",
+                    category: "系统公告",
+                    categoryId: 1,
+                    content: "本次系统更新优化了数据导出功能，新增了多种导出格式（Excel、PDF、CSV），支持自定义导出字段和数据范围。操作路径：数据管理 → 导出设置。如有使用问题，请查看帮助中心或联系客服。",
+                    publishTime: "2024-08-28 16:40:00",
+                    isTop: false,
+                    isImportant: false,
+                    attachments: [
+                        {id: 104, name: "数据导出功能使用手册.pdf", size: "1.2MB", url: "/attachments/export-guide.pdf"}
+                    ]
+                },
+                {
+                    id: 5,
+                    title: "关于加强账号安全管理的通知",
+                    category: "政策说明",
+                    categoryId: 3,
+                    content: "为保障用户账号安全，根据网络安全相关规定，系统将于2024年10月起实施账号安全等级管理。请各位用户及时完善个人信息，开启二次验证功能，定期更换密码。安全等级较低的账号可能会受到部分功能限制，感谢您的配合！",
+                    publishTime: "2024-08-20 11:05:00",
+                    isTop: false,
+                    isImportant: true,
+                    attachments: [] // 无附件
+                }
+            ];
+
+            // 页面初始化
+            initPage();
+
+            // 初始化页面
+            function initPage() {
+                renderTable();
+                renderPagination();
+                bindEvents();
+            }
+
+            // 渲染表格数据
+            function renderTable() {
+                var html = '';
+                // 计算当前页显示的数据
+                var startIndex = (currentPage - 1) * pageSize;
+                var endIndex = Math.min(startIndex + pageSize, announcements.length);
+
+                if (announcements.length === 0) {
+                    html = '<tr><td colspan="7" style="text-align: center; padding: 30px;">暂无公告数据</td></tr>';
+                } else {
+                    for (var i = startIndex; i < endIndex; i++) {
+                        var item = announcements[i];
+                        html += '<tr>';
+                        html += '<td>' + (i + 1) + '</td>';
+                        html += '<td>';
+                        html += item.isTop ? '<span class="top-tag">置顶</span>' : '';
+                        html += '<span class="announcement-title" data-id="' + item.id + '">' + item.title + '</span>';
+                        html += '</td>';
+                        html += '<td>' + item.category + '</td>';
+                        html += '<td>' + item.publishTime + '</td>';
+                        html += '<td><span class="status-tag ' + (item.isImportant ? 'status-important' : 'status-normal') + '">';
+                        html += item.isImportant ? '重要' : '普通';
+                        html += '</span></td>';
+                        // 附件列
+                        html += '<td>';
+                        if (item.attachments && item.attachments.length > 0) {
+                            html += '<button class="layui-btn layui-btn-xs layui-btn-primary attachment-btn" data-id="' + item.id + '">';
+                            html += '<i class="layui-icon layui-icon-file attachment-icon"></i>';
+                            html += '附件(' + item.attachments.length + ')';
+                            html += '</button>';
+                        } else {
+                            html += '<span class="layui-text-muted">无</span>';
+                        }
+                        html += '</td>';
+                        // 操作列
+                        html += '<td>';
+                        html += '<button class="layui-btn layui-btn-xs layui-btn-normal view-btn" data-id="' + item.id + '">查看详细内容</button>';
+                        html += '</td>';
+                        html += '</tr>';
+                    }
+                }
+                $('table tbody').html(html);
+            }
+
+            // 渲染分页
+            function renderPagination() {
+                laypage.render({
+                    elem: 'pagination',
+                    count: totalCount,
+                    limit: pageSize,
+                    curr: currentPage,
+                    layout: ['prev', 'page', 'next', 'count', 'limit'],
+                    limits: [5, 10, 15, 20],
+                    jump: function(obj, first) {
+                        if (!first) {
+                            currentPage = obj.curr;
+                            pageSize = obj.limit;
+                            renderTable();
+                        }
+                    }
+                });
+            }
+
+            // 绑定事件
+            function bindEvents() {
+                // 搜索事件
+                form.on('submit(search)', function(data) {
+                    var keyword = data.field.keyword.trim();
+                    var category = data.field.category;
+                    var hasAttachment = data.field.hasAttachment;
+
+                    // 模拟搜索逻辑
+                    let filterText = `搜索关键词: ${keyword}, 类别: ${category}`;
+                    if (hasAttachment !== "") {
+                        filterText += `, 附件: ${hasAttachment === "1" ? "有" : "无"}`;
+                    }
+                    layer.msg(filterText, {icon: 1});
+
+                    // 实际项目中应根据搜索条件从接口获取数据
+                    currentPage = 1; // 重置为第一页
+                    renderTable();
+                    return false;
+                });
+
+                // 发布公告按钮
+                $('#addAnnouncement').click(function() {
+                    layer.open({
+                        type: 2,
+                        title: '发布新公告',
+                        area: ['700px', '550px'],
+                        content: 'add-announcement.html', // 实际项目中替换为新增页面URL
+                        shade: 0.3,
+                        btn: ['保存', '取消'],
+                        yes: function(index, layero) {
+                            // 模拟保存成功
+                            layer.close(index);
+                            layer.msg('公告发布成功', {icon: 1});
+                            // 实际项目中应刷新列表数据
+                        }
+                    });
+                });
+
+                // 查看公告
+                $(document).on('click', '.view-btn, .announcement-title', function() {
+                    var id = $(this).data('id');
+                    // 查找对应的数据
+                    var announcement = announcements.find(item => item.id === id);
+
+                    if (announcement) {
+                        // 构建附件列表HTML
+                        let attachmentHtml = '';
+                        if (announcement.attachments && announcement.attachments.length > 0) {
+                            attachmentHtml = '<div class="attachment-list">';
+                            attachmentHtml += '<strong>附件：</strong>';
+                            announcement.attachments.forEach(attach => {
+                                attachmentHtml += `<div class="attachment-item" data-url="${attach.url}">`;
+                                attachmentHtml += `<i class="layui-icon layui-icon-file"></i> ${attach.name} (${attach.size})`;
+                                attachmentHtml += '</div>';
+                            });
+                            attachmentHtml += '</div>';
+                        }
+
+                        var content = `
+                            <h3 style="text-align: center; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #eee;">
+                                ${announcement.isTop ? '<span class="top-tag">置顶</span>' : ''}
+                                ${announcement.title}
+                            </h3>
+                            <div style="margin-bottom: 15px; color: #666; font-size: 12px;">
+                                <span>类别：${announcement.category}</span>
+                                <span style="margin: 0 10px;">|</span>
+                                <span>发布时间：${announcement.publishTime}</span>
+                                <span style="margin: 0 10px;">|</span>
+                                <span class="status-tag ${announcement.isImportant ? 'status-important' : 'status-normal'}">
+                                    ${announcement.isImportant ? '重要公告' : '普通公告'}
+                                </span>
+                            </div>
+                            <div style="line-height: 1.8; font-size: 14px; white-space: pre-line;">
+                                ${announcement.content}
+                            </div>
+                            ${attachmentHtml}
+                        `;
+
+                        $('#detailContent').html(content);
+
+                        layer.open({
+                            type: 1,
+                            title: '公告详情',
+                            content: $('#detailModal'),
+                            area: ['700px', '500px'],
+                            shade: 0.3,
+                            btn: ['关闭']
+                        });
+                    }
+                });
+
+                // 附件按钮点击事件
+                $(document).on('click', '.attachment-btn', function() {
+                    var id = $(this).data('id');
+                    var announcement = announcements.find(item => item.id === id);
+
+                    if (announcement && announcement.attachments && announcement.attachments.length > 0) {
+                        let content = '<div style="padding: 10px;">';
+                        content += '<h3 style="margin-bottom: 15px;">附件列表</h3>';
+                        content += '<ul class="layui-timeline">';
+
+                        announcement.attachments.forEach(attach => {
+                            content += '<li class="layui-timeline-item">';
+                            content += '<i class="layui-icon layui-timeline-axis"></i>';
+                            content += '<div class="layui-timeline-content">';
+                            content += `<div class="layui-timeline-title attachment-item" data-url="${attach.url}">`;
+                            content += `${attach.name} <span style="color:#999;">(${attach.size})</span>`;
+                            content += '</div></div></li>';
+                        });
+
+                        content += '</ul></div>';
+
+                        layer.open({
+                            type: 1,
+                            title: '公告附件',
+                            content: content,
+                            area: ['500px', '300px'],
+                            shade: 0.3,
+                            btn: ['关闭']
+                        });
+                    }
+                });
+
+                // 附件下载事件
+                $(document).on('click', '.attachment-item', function() {
+                    var url = $(this).data('url');
+                    if (url) {
+                        // 模拟下载
+                        layer.msg('开始下载附件...', {icon: 1});
+                        console.log('下载地址：', url);
+                        // 实际项目中使用以下代码实现下载
+                        // window.location.href = url;
+                    }
+                });
+
+                // 编辑公告
+                $(document).on('click', '.edit-btn', function() {
+                    var id = $(this).data('id');
+                    layer.open({
+                        type: 2,
+                        title: '编辑公告',
+                        area: ['700px', '550px'],
+                        content: 'edit-announcement.html?id=' + id, // 实际项目中替换为编辑页面URL
+                        shade: 0.3,
+                        btn: ['保存', '取消'],
+                        yes: function(index, layero) {
+                            // 模拟保存成功
+                            layer.close(index);
+                            layer.msg('公告更新成功', {icon: 1});
+                            // 实际项目中应刷新列表数据
+                        }
+                    });
+                });
+
+                // 删除公告
+                $(document).on('click', '.delete-btn', function() {
+                    var id = $(this).data('id');
+                    var title = announcements.find(item => item.id === id)?.title || '';
+
+                    layer.confirm('确定要删除公告《' + title + '》吗？', {
+                        icon: 3,
+                        title: '确认删除'
+                    }, function(index) {
+                        // 模拟删除操作
+                        layer.close(index);
+                        layer.msg('公告已删除', {icon: 1});
+                        // 实际项目中应从接口删除数据并刷新列表
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
+

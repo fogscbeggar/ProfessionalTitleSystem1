@@ -1,0 +1,295 @@
+﻿
+@{
+    Layout = null;
+    ViewData["Title"] = "预览学习经历";
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学习经历预览</title>
+    <!-- 引入Layui CSS -->
+    <link rel="stylesheet" href="~/lib/layui2.9.14/css/layui.css">
+    <!-- 引入Font Awesome -->
+    <link rel="stylesheet" href="~/lib/fontawesome4.7.0/css/font-awesome.min.css">
+
+    <style>
+        body {
+            background-color: #f2f3f5;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background-color: #fff;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: #1E9FFF;
+            color: #fff;
+            padding: 15px 20px;
+        }
+
+            .header h2 {
+                margin: 0;
+                font-size: 18px;
+                font-weight: normal;
+            }
+
+        .content {
+            padding: 20px 50px;
+        }
+
+        .education-item {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #f2f2f2;
+        }
+
+            .education-item:last-child {
+                border-bottom: none;
+                margin-bottom: 0;
+                padding-bottom: 0;
+            }
+
+        .education-header {
+            margin-bottom: 15px;
+        }
+
+        .school-name {
+            font-size: 18px;
+            color: #333;
+            margin: 0 0 5px 0;
+        }
+
+        .education-type {
+            color: #666;
+            margin: 0 0 10px 0;
+            font-style: italic;
+        }
+
+        .study-period {
+            color: #999;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .education-details {
+            margin-top: 15px;
+        }
+
+        .detail-item {
+            margin-bottom: 10px;
+        }
+
+        .detail-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+
+        .detail-content {
+            color: #666;
+            line-height: 1.6;
+            padding-left: 5px;
+        }
+
+        .documents {
+            margin-top: 10px;
+        }
+
+        .document-item {
+            display: inline-block;
+            margin-right: 15px;
+            margin-bottom: 10px;
+            color: #1E9FFF;
+            cursor: pointer;
+        }
+
+            .document-item:hover {
+                text-decoration: underline;
+            }
+
+        .action-bar {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            text-align: center;
+            background-color: #f9f9f9;
+        }
+
+        @@media screen and (max-width: 768px) {
+            .content
+
+        {
+            padding: 15px;
+        }
+
+        .school-name {
+            font-size: 16px;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 内容区 -->
+        <div class="content">
+            <!-- 学习经历 1 -->
+            <div class="education-item">
+                <div class="education-header">
+                    <h3 class="school-name">北京大学</h3>
+                    <p class="education-type">计算机科学与技术 | 硕士研究生</p>
+                    <p class="study-period"><i class="fa fa-calendar"></i> 2015年09月 - 2018年06月</p>
+                </div>
+
+                <div class="education-details">
+                    <div class="detail-item">
+                        <div class="detail-title">获得证书</div>
+                        <div class="detail-content">
+                            硕士研究生毕业证书、硕士学位证书
+                        </div>
+                    </div>
+
+                    <div class="detail-item">
+                        <div class="detail-title">备注</div>
+                        <div class="detail-content">
+                            研究方向：人工智能与机器学习，发表2篇学术论文，参与国家级科研项目1项
+                        </div>
+                    </div>
+
+                    <div class="detail-item">
+                        <div class="detail-title">证明文件</div>
+                        <div class="documents">
+                            <div class="document-item">
+                                <i class="fa fa-file-image-o"></i> 硕士毕业证书.jpg
+                            </div>
+                            <div class="document-item">
+                                <i class="fa fa-file-image-o"></i> 硕士学位证书.jpg
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 学习经历 2 -->
+            <div class="education-item">
+                <div class="education-header">
+                    <h3 class="school-name">浙江大学</h3>
+                    <p class="education-type">软件工程 | 本科</p>
+                    <p class="study-period"><i class="fa fa-calendar"></i> 2011年09月 - 2015年06月</p>
+                </div>
+
+                <div class="education-details">
+                    <div class="detail-item">
+                        <div class="detail-title">获得证书</div>
+                        <div class="detail-content">
+                            本科毕业证书、学士学位证书、英语六级证书
+                        </div>
+                    </div>
+
+                    <div class="detail-item">
+                        <div class="detail-title">备注</div>
+                        <div class="detail-content">
+                            连续四年获得校级奖学金，担任计算机学院学生会副主席，获得"优秀毕业生"称号
+                        </div>
+                    </div>
+
+                    <div class="detail-item">
+                        <div class="detail-title">证明文件</div>
+                        <div class="documents">
+                            <div class="document-item">
+                                <i class="fa fa-file-image-o"></i> 本科毕业证书.jpg
+                            </div>
+                            <div class="document-item">
+                                <i class="fa fa-file-image-o"></i> 学士学位证书.jpg
+                            </div>
+                            <div class="document-item">
+                                <i class="fa fa-file-pdf-o"></i> 成绩单.pdf
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 学习经历 3 -->
+            <div class="education-item">
+                <div class="education-header">
+                    <h3 class="school-name">北京信息技术培训中心</h3>
+                    <p class="education-type">Web前端开发 | 培训课程</p>
+                    <p class="study-period"><i class="fa fa-calendar"></i> 2018年07月 - 2018年10月</p>
+                </div>
+
+                <div class="education-details">
+                    <div class="detail-item">
+                        <div class="detail-title">获得证书</div>
+                        <div class="detail-content">
+                            高级Web前端开发工程师认证
+                        </div>
+                    </div>
+
+                    <div class="detail-item">
+                        <div class="detail-title">备注</div>
+                        <div class="detail-content">
+                            系统学习HTML5、CSS3、JavaScript、React等前端技术，完成5个实战项目开发
+                        </div>
+                    </div>
+
+                    <div class="detail-item">
+                        <div class="detail-title">证明文件</div>
+                        <div class="documents">
+                            <div class="document-item">
+                                <i class="fa fa-file-image-o"></i> 培训结业证书.jpg
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="action-bar">
+            <button class="layui-btn layui-btn-primary" id="backBtn"><i class="fa fa-arrow-left"></i> 返回列表</button>
+            <button class="layui-btn" id="editBtn"><i class="fa fa-edit"></i> 编辑</button>
+        </div>
+    </div>
+
+    <!-- 引入Layui JS -->
+    <script src="~/lib/layui2.9.14/layui.js"></script>
+
+    <script>
+        // 初始化Layui模块
+        layui.use(['layer'], function() {
+          var layer = layui.layer;
+
+          // 编辑按钮事件
+          document.getElementById('editBtn').addEventListener('click', function() {
+            // 在实际应用中，这里会跳转到编辑页面
+            layer.msg('跳转到学习经历编辑页面', {icon: 1});
+            // window.location.href = 'add-education.html';
+          });
+
+          // 返回按钮事件
+          document.getElementById('backBtn').addEventListener('click', function() {
+            // 在实际应用中，这里会返回到列表页面
+            layer.msg('返回学习经历列表', {icon: 1});
+            // window.location.href = 'education-experience-list.html';
+          });
+
+          // 证明文件点击事件
+          document.querySelectorAll('.document-item').forEach(function(item) {
+            item.addEventListener('click', function() {
+              var fileName = this.textContent.trim();
+              layer.msg('预览文件: ' + fileName, {icon: 1});
+              // 实际应用中可以打开文件预览
+            });
+          });
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,92 @@
+﻿<!-- 声明模型类型为Customer集合 -->
+@model IEnumerable<Customer>
+@{
+    ViewData["Title"] = "欢迎页";
+}
+<div class="x-body layui-anim layui-anim-up">
+    <blockquote class="layui-elem-quote">
+        欢迎您：
+        <span class="x-red">@User.FindFirst("RealName")?.Value</span>
+    </blockquote>
+
+    <fieldset class="layui-elem-field">
+        <legend>基本信息</legend>
+        <div class="layui-field-box">
+            <table class="layui-table">
+                <tbody>
+                    <!-- 遍历集合中的每个Customer -->
+                    @foreach (var customer in Model)
+                    {
+                        <tr>
+                            <td>数据库数据</td>
+                            <td>@customer.id,@customer.cName,@customer.Email,@customer.Phone,@(customer.IsActive ? "是" : "否"),@customer.RegistrationDate.ToString("yyyy-MM-dd")</td>
+                        </tr>
+                    }
+                    <tr>
+                        <th width="15%">申报状态</th>
+                        <td><font color="gray">准备中</font><font color="red">申报中</font><font color="green">已通过</font></td>
+                    </tr>
+                    <tr>
+                        <th>申报职称</th>
+                        <td>高级主讲</td>
+                    </tr>
+                    <tr>
+                        <th>申报进度</th>
+                        <td><font color="gray">已作废</font><font color="green">审核中</font></td>
+                    </tr>
+                    <tr>
+                        <th>当前职称</th>
+                        <td>中级主讲</td>
+                    </tr>
+                    <tr>
+                        <th>私人消息</th>
+                        <td><font color="red">0</font> 条</td>
+                    </tr>
+                    <tr>
+                        <th>事业部</th>
+                        <td>新华电脑教育</td>
+                    </tr>
+                    <tr>
+                        <th>学校</th>
+                        <td>新华教育</td>
+                    </tr>
+                    <tr>
+                        <th>部门</th>
+                        <td>教务处</td>
+                    </tr>
+                    <tr>
+                        <th>岗位</th>
+                        <td>教师</td>
+                    </tr>
+                    <tr>
+                        <th>入司时间</th>
+                        <td>2024-05-12</td>
+                    </tr>
+                    <tr>
+                        <th>工龄</th>
+                        <td>1.n年</td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </fieldset>
+    <fieldset class="layui-elem-field">
+        <legend>开发团队</legend>
+        <div class="layui-field-box">
+            <table class="layui-table">
+                <tbody>
+                    <tr>
+                        <th>版权所有</th>
+                        <td> &copy; 2025 新华教育</td>
+                    </tr>
+                    <tr>
+                        <th>开发团队</th>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </fieldset>
+
+</div>

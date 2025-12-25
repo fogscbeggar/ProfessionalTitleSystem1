@@ -1,0 +1,40 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "不推荐的浏览器";
+    var browserName = ViewData["BrowserName"] as string ?? "当前浏览器";
+}
+
+<div class="container mt-5">
+    <div class="alert alert-warning">
+        <h2>您正在使用 @browserName</h2>
+        <p>为了获得最佳的网站体验，我们不推荐使用该浏览器。</p>
+        <p>推荐使用以下浏览器访问本网站：</p>
+        <ul class="list-group mt-3">
+            <li class="list-group-item">
+                <a href="https://www.google.com/chrome/" target="_blank" class="text-primary">
+                    Google Chrome
+                </a>
+            </li>
+            <li class="list-group-item">
+                <a href="https://www.mozilla.org/zh-CN/firefox/new/" target="_blank" class="text-primary">
+                    Mozilla Firefox
+                </a>
+            </li>
+            <li class="list-group-item">
+                <a href="https://www.microsoft.com/zh-cn/edge" target="_blank" class="text-primary">
+                    Microsoft Edge
+                </a>
+            </li>
+            <li class="list-group-item">
+                <a href="https://www.apple.com/safari/" target="_blank" class="text-primary">
+                    Safari
+                </a>
+            </li>
+        </ul>
+        <div class="mt-4">
+            <a href="@Url.Action("Index", "Home")" class="btn btn-danger">
+                继续使用当前浏览器（不推荐）
+            </a>
+        </div>
+    </div>
+</div>

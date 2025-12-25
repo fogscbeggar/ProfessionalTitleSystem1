@@ -1,0 +1,475 @@
+﻿@model TeachList
+@using ProfessionalTitleSystem.Tools
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加执教经历 - Layui</title>
+    <!-- 引入Layui CSS -->
+    <link rel="stylesheet" href="~/lib/layui2.9.14/css/layui.css">
+    <style>
+
+        .form-row {
+            display: flex;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .form-group {
+            flex: 1;
+            margin-right: 15px;
+        }
+
+            .form-group:last-child {
+                margin-right: 0;
+            }
+
+        .layui-form-label {
+            width: 100px;
+        }
+
+        .layui-input-block {
+            margin-left: 130px;
+        }
+
+        .dialog-footer {
+            text-align: right;
+            padding-top: 15px;
+            border-top: 1px solid #e6e6e6;
+        }
+    </style>
+</head>
+<body>
+    <div class="layui-container" style="margin-top: 20px;">
+        <div class="layui-card">
+            <div class="layui-card-header">
+                <h2>添加执教经历</h2>
+            </div>
+            <div class="layui-card-body">
+                <!-- 表单 -->
+                <form class="layui-form" lay-filter="educationForm">
+
+                    <!-- 第一行：开始日期和终止日期 -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="layui-form-label">开始日期</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="startDate" id="startDate" lay-verify="date" placeholder="请选择开始日期" autocomplete="off" class="layui-input">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="layui-form-label">终止日期</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="endDate" id="endDate" lay-verify="date" placeholder="请选择终止日期" autocomplete="off" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 第二行：所在单位和所在部门 -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="layui-form-label">所在单位</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="orgname" id="orgname" lay-verify="required" placeholder="请输入所在单位" autocomplete="off" class="layui-input">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="layui-form-label">职务</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="position" id="position" lay-verify="required" placeholder="请输入职务" autocomplete="off" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 第四行：主管工作 -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="layui-form-label">上课科目</label>
+                            <div class="layui-input-block">
+                                <textarea name="subjects" id="subjects" lay-verify="required" placeholder="请输入上课科目" class="layui-textarea"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="layui-container" style="margin-top: 30px;">
+                        <fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
+                            <legend>执教证明文件列表(<span id="fcnt">0</span>)</legend>
+                        </fieldset>
+
+                        <div class="layui-upload">
+                            <button type="button" class="layui-btn" id="selectFiles">选择文件</button>
+                            <button type="button" class="layui-btn layui-btn-normal" id="startUpload">开始上传</button>
+
+                            <!-- 上传文件列表 -->
+                            <div class="layui-upload-list">
+                                <table class="layui-table">
+                                    <thead>
+                                        <tr>
+                                            <th>文件名</th>
+                                            <th>大小</th>
+                                            <th>进度</th>
+                                            <th>状态</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="fileList"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item">
+                        <div class="layui-input-block">
+                            <button class="layui-btn" lay-submit lay-filter="saveBtn">添加</button>
+                            <input type="hidden" id="userid" name="userid" value="@User.FindFirst("UserId")?.Value" />
+                            <button type="button" class="layui-btn layui-btn-primary" lay-filter="cancelBtn" id="cancelBtn">取消</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入Layui JS -->
+    <script src="~/lib/layui2.9.14/layui.js"></script>
+    <script>
+        layui.use(['form', 'upload', 'layer'], function() {
+            var form = layui.form;
+            var upload = layui.upload;
+            var layer = layui.layer;
+            var originalData = {}; // 用于保存初始数据，判断是否有修改
+            var $ = layui.jquery; // 引入Layui内置的jQuery
+
+                
+
+            // 接收父窗口传递的数据
+            window.receiveParentData = function(data) {
+              if (data) {
+                // 填充表单默认值
+                document.getElementById('orgname').value = data.orgname || '';
+                document.getElementById('position').value = data.position || '';
+                document.getElementById('subjects').value = data.subjects || '';
+                document.getElementById('startDate').value = data.startDate || '';
+                document.getElementById('endDate').value = data.endDate || '';
+
+                // 给 select 赋值（通过表单过滤符）
+                form.val('educationForm', {
+                  "educationlevel": data.educationlevel || ''  // key 对应 select 的 name 属性，value 对应 option 的 value
+                });
+
+                // 保存初始数据用于判断是否有修改
+                originalData = {
+                  orgname: data.defaultName || '',
+                  degree: '',
+                  major: '',
+                  school: '',
+                  studyyear: '',
+                  admissiondate: '',
+                  graduationdate: ''
+                };
+
+                form.render(); // 重新渲染表单
+              }
+            };
+
+            // 判断是否有未保存的数据
+            window.hasUnsavedData = function() {
+              var currentData = getFormData();
+              // 比较当前数据与初始数据是否有差异
+              return !(
+                currentData.orgname === originalData.orgname &&
+                currentData.position === originalData.position &&
+                currentData.subjects === originalData.subjects &&
+                currentData.startDate === originalData.startDate &&
+                currentData.endDate === originalData.endDate
+              );
+            };
+
+            // 获取表单数据
+            function getFormData() {
+              return {
+                orgname: document.getElementById('orgname').value,
+                position: document.getElementById('position').value,
+                subjects: document.getElementById('subjects').value,
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value
+              };
+             }
+
+
+            // 存储当前选中的文件名
+            var currentFileName = '';
+
+            // 初始化上传组件
+            upload.render({
+                elem: '#uploadBtn'
+                ,url: '#' // 实际使用时替换为后端上传接口
+                ,auto: false // 不自动上传
+                ,accept: 'file' // 允许上传所有文件
+                ,exts: 'jpg|jpeg|png|pdf' // 允许上传的文件后缀
+                ,choose: function(obj) {
+                    // 选择文件后的回调
+                    obj.preview(function(index, file, result) {
+                        currentFileName = file.name;
+                        document.getElementById('fileInfo').innerText = '已选择文件: ' + file.name;
+                        document.getElementById('certificate').value = file.name;
+                    });
+                }
+            });
+
+            // 保存按钮提交
+            form.on('submit(saveBtn)', function(data) {
+              // 调用父窗口的函数，传递表单数据
+              parent.receiveChildData(data.field);
+              return false; // 阻止表单默认提交
+            });
+
+            // 表单提交
+            form.on('submit(submitForm)', function(data) {
+                // 验证入学日期和毕业日期
+                if(new Date(data.field.startDate) > new Date(data.field.endDate)) {
+                    layer.msg('入学日期不能晚于毕业日期', {icon: 2});
+                    return false;
+                }
+
+                // 添加唯一ID和时间戳
+                var experience = {
+                    id: Date.now(),
+                    ...data.field
+                };
+
+                // 调用父窗口的函数，传递表单数据
+                parent.receiveChildData(data.field);
+
+                // 保存到本地存储
+                saveExperience(experience);
+
+                // 显示成功提示
+                layer.msg('保存成功', {icon: 1});
+
+                // 重置表单
+                document.querySelector('form').reset();
+                document.getElementById('fileInfo').innerText = '';
+                currentFileName = '';
+
+                return false;
+            });
+
+            // 取消按钮点击事件
+            document.getElementById('cancelBtn').onclick = function() {
+                // 检查是否有未保存的数据
+                noSaveConfirm();
+            };
+
+            function noSaveConfirm(){
+                // 检查是否有未保存的数据
+              if (hasUnsavedData()) {
+                layer.confirm('您有未保存的数据，确定要放弃添加并关闭吗？', {
+                  icon: 3,
+                  title: '提示',
+                  fixed:false
+                }, function(index) {
+                  layer.close(index);
+                  // 关闭当前子窗口
+                  var index = parent.layer.getFrameIndex(window.name);
+                  parent.layer.close(index);
+                });
+              } else {
+                // 没有未保存数据，直接关闭
+                var index = parent.layer.getFrameIndex(window.name);
+                parent.layer.close(index);
+              }
+            }
+
+            // 定义学历与学位的对应关系
+            var degreeMap = {};
+
+            //加载学历
+            $.getJSON("/json/degree.json",function(d){
+                // console.log(d);
+                degreeMap=d;
+            })
+            
+
+            $("#educationlevel").trigger("select");
+
+            // 学历选择事件
+            form.on('select(educationlevel)', function(data) {
+              var education = data.value;
+              var degreeSelect = document.querySelector('select[name="degree"]');
+
+              // 清空学位选择框
+              degreeSelect.innerHTML = '';
+
+              if (education) {
+                // 启用学位选择框
+                degreeSelect.disabled = false;
+
+                // 根据选择的学历添加对应的学位选项
+                degreeMap[education].forEach(function(degree) {
+                  var option = document.createElement('option');
+                  option.value = degree.value;
+                  option.textContent = degree.text;
+                  degreeSelect.appendChild(option);
+                });
+              } else {
+                // 禁用学位选择框
+                degreeSelect.disabled = true;
+                var option = document.createElement('option');
+                option.value = '';
+                option.textContent = '请先选择学历';
+                degreeSelect.appendChild(option);
+              }
+
+              // 重新渲染表单
+              form.render('select');
+            });
+            form.render();
+        });
+    </script>
+
+
+    <script>
+        layui.use(['upload', 'layer','laydate'], function () {
+            var upload = layui.upload;
+            var layer = layui.layer;
+            var $ = layui.jquery;
+            var laydate = layui.laydate;
+
+            // 初始化日期选择器
+            laydate.render({
+              elem: '#startDate'
+            });
+            laydate.render({
+              elem: '#endDate'
+            });
+
+            // 获取防伪造令牌
+            var token = $('input[name="__RequestVerificationToken"]').val();
+            var tdIndex=[];
+            // 多文件上传配置
+            var uploadInst = upload.render({
+                elem: '#selectFiles'  // 选择文件按钮
+                , url: '/Work/UploadFiles'  // 后端处理地址
+                , accept: 'file'  // 允许上传所有类型文件
+                , exts: 'jpg|png'  // 限制文件类型
+                , size: 10240  // 限制文件大小(KB)，这里是10MB
+                , multiple: true  // 允许多文件上传
+                , auto: false  // 不自动上传
+                , bindAction: '#startUpload'  // 绑定开始上传按钮
+                , headers: {
+                    'RequestVerificationToken': token  // 携带防伪造令牌
+                }
+                , choose: function (obj) {
+                    var files = this.files = obj.pushFile();  // 保存文件到队列
+
+                    // 预览文件列表
+                    obj.preview(function (index, file, result) {
+                        tdIndex[tdIndex.length]=index;
+                        var tr = $(['<tr id="upload-' + index + '">'
+                            , '<td>' + file.name + '</td>'
+                            , '<td>' + (file.size / 1024).toFixed(1) + 'KB</td>'
+                            , '<td>'
+                            , '<div class="layui-progress" lay-filter="progress-' + index + '">'
+                            , '<div class="layui-progress-bar" lay-percent="0%"></div>'
+                            , '</div>'
+                            , '</td>'
+                            , '<td><span class="layui-badge layui-bg-gray">等待上传</span></td>'
+                            , '<td>'
+                            , '<button class="layui-btn layui-btn-danger layui-btn-xs delete-file">删除</button>'
+                            , '</td>'
+                            , '</tr>'].join(''));
+                        $("#fcnt").html($("#fileList tr").length);
+
+                        // 删除文件事件
+                        tr.find('.delete-file').on('click', function (d) {
+                            console.log($(`#${index}`))
+                            console.log(d)
+                            if($(`#${index}`)!="undefined"){
+                                 //删除对应文件
+                              layer.confirm('确定要删除这条证明吗？', {icon: 3, title: '提示',fixed:false,shade:0.3}, function(index) {
+                                  //文件名
+                                  console.log($(`#${index}`).val())
+                                  const arr=($(`#${index}`).val()+"").split("/");
+                                  const name=arr[arr.length-1];
+                                // 1. 调用后端删除接口
+                                fetch(`/Work/DelFile?fname=${name}`, {
+                                  method: 'get'
+                                })
+                                .then(response => response.json())
+                                .then(res => {
+                                  if (res.stat) { // 假设后端返回 {code:0, msg:"成功"}
+                                    // console.log(res.stat)
+                                    layer.msg(res.content, {icon: 1,time:2000,fixed:false,shade:0.3},function(){
+                                        tableIns.reload(); // 重新请求接口加载数据
+                                    });
+                                  } else {
+                                    layer.msg('删除失败：' + res.msg, {icon: 5});
+                                  }
+                                })
+                                .catch(err => {
+                                    // console.log(err)
+                                  layer.msg('网络错误', {icon: 5});
+                                });
+                              });
+                            }
+                           
+
+                            delete files[index];  // 从队列中删除
+                            tr.remove();
+                            uploadInst.config.elem.next()[0].value = '';  // 清空input值
+                            $("#fcnt").html($("#fileList tr").length);
+                            //$(`#${index}`).remove();
+                            
+                        });
+
+                        $('#fileList').append(tr);
+                        // 渲染进度条
+                        layui.use('element', function (element) {
+                            element.render('progress');
+                        });
+                    });
+                }
+                , progress: function (n, elem, index, e) {
+                    // 更新进度条
+                    layui.use('element', function (element) {
+                        $.each(tdIndex,function(i){
+                            element.progress('progress-' + tdIndex[i], 200);
+                        })
+                        
+                    });
+                    
+                }
+                , done: function (res, index, upload) {
+                    if (res.code === 0) {  // 上传成功
+                        $('#upload-' + index).find('td:eq(3)').html(
+                            '<span class="layui-badge layui-bg-green">上传成功</span>'
+                        );
+                        var fname=res.data.files[0];//上传的文件名
+                        var idx=index.split("-")[1];
+                        $("#userid").after(`<input type="hidden" id="${index}" name="certificatefilepath[${idx}]" value="${fname}" />`)
+                        return delete this.files[index];  // 从队列中移除
+                    }
+                    // 上传失败
+                    this.error(index, upload);
+                }
+                , error: function (index, upload) {
+                    $('#upload-' + index).find('td:eq(3)').html(
+                        '<span class="layui-badge layui-bg-red">上传失败</span>'
+                    );
+                }
+            });
+        });
+    </script>
+
+    <!-- 防伪造令牌 -->
+    <form id="__AjaxAntiForgeryForm" action="#" method="post">
+        @Html.AntiForgeryToken()
+    </form>
+
+</body>
+</html>

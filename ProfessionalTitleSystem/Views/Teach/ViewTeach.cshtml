@@ -1,0 +1,441 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "预览执教经历";
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>预览执教经历</title>
+    <!-- 引入Layui CSS -->
+    <link rel="stylesheet" href="~/lib/layui2.9.14/css/layui.css">
+    <!-- 引入Font Awesome -->
+    <link rel="stylesheet" href="~/lib/fontawesome4.7.0/css/font-awesome.min.css">
+
+    <style>
+        body {
+            background-color: #f2f3f5;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 5px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: #1E9FFF;
+            color: #fff;
+            padding: 15px 20px;
+        }
+
+            .header h2 {
+                margin: 0;
+                font-size: 18px;
+                font-weight: normal;
+            }
+
+        .preview-content {
+            padding: 25px 50px;
+        }
+
+        /* 执教经历项样式 */
+        .teaching-item {
+            border: 1px solid #e6e6e6;
+            border-radius: 4px;
+            padding: 20px;
+            margin-bottom: 25px;
+            background-color: #fff;
+            position: relative;
+        }
+
+        .teaching-header {
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #e6e6e6;
+        }
+
+        .teaching-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .teaching-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+        }
+
+            .meta-item i {
+                color: #1E9FFF;
+                margin-right: 5px;
+                width: 14px;
+                text-align: center;
+            }
+
+        /* 内容区域样式 */
+        .teaching-content {
+            margin-bottom: 15px;
+        }
+
+        .content-section {
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+            .section-title i {
+                color: #1E9FFF;
+                margin-right: 5px;
+            }
+
+        .section-content {
+            color: #666;
+            line-height: 1.6;
+            padding-left: 20px;
+        }
+
+        .achievements-list {
+            list-style-type: disc;
+            padding-left: 40px;
+        }
+
+            .achievements-list li {
+                margin-bottom: 5px;
+            }
+
+        /* 文件预览区域 */
+        .files-preview {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+            .file-item:last-child {
+                border-bottom: none;
+            }
+
+        .file-icon {
+            font-size: 20px;
+            color: #1E9FFF;
+            margin-right: 10px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .file-name {
+            flex: 1;
+        }
+
+        .file-size {
+            color: #999;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+
+        .file-action a {
+            color: #1E9FFF;
+            font-size: 14px;
+        }
+
+            .file-action a:hover {
+                color: #0086d6;
+                text-decoration: underline;
+            }
+
+        .action-bar {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            text-align: center;
+            background-color: #f9f9f9;
+        }
+
+        @@media screen and (max-width: 768px) {
+            .preview-content
+
+        {
+            padding: 15px;
+        }
+
+        .teaching-meta {
+            gap: 10px;
+        }
+
+        .file-size {
+            display: none;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 预览内容区 -->
+        <div class="preview-content">
+            <!-- 执教经历项 1 -->
+            <div class="teaching-item">
+                <div class="teaching-header">
+                    <div class="teaching-title">第一中学 - 数学教师</div>
+                    <div class="teaching-meta">
+                        <div class="meta-item">
+                            <i class="fa fa-building-o"></i>
+                            <span>数学教研组</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fa fa-calendar"></i>
+                            <span>2018年09月 - 至今</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fa fa-users"></i>
+                            <span>高一(3)班、高二(5)班</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="teaching-content">
+                    <div class="content-section">
+                        <div class="section-title">
+                            <i class="fa fa-book"></i>教授课程
+                        </div>
+                        <div class="section-content">
+                            高中数学、奥数辅导
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <div class="section-title">
+                            <i class="fa fa-list-alt"></i>工作描述
+                        </div>
+                        <div class="section-content">
+                            负责高中数学课程教学工作，制定教学计划和教案；组织课堂教学活动，开展小组讨论和答疑；批改作业并进行个性化辅导；参与教研活动，编写教学材料；组织学生参加数学竞赛并指导。
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <div class="section-title">
+                            <i class="fa fa-trophy"></i>教学成果
+                        </div>
+                        <div class="section-content">
+                            <ul class="achievements-list">
+                                <li>所带班级数学平均分连续三年位列年级前3名</li>
+                                <li>指导学生参加全国数学竞赛，2人获得省级一等奖</li>
+                                <li>编写的《高中数学解题技巧》被学校采用为辅助教材</li>
+                                <li>荣获校级"优秀教师"称号两次</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <div class="section-title">
+                            <i class="fa fa-file-text-o"></i>证明文件
+                        </div>
+                        <div class="files-preview">
+                            <div class="file-item">
+                                <div class="file-icon">
+                                    <i class="fa fa-file-pdf-o"></i>
+                                </div>
+                                <div class="file-name">在职证明.pdf</div>
+                                <div class="file-size">386 KB</div>
+                                <div class="file-action">
+                                    <a href="javascript:;" class="view-file" data-file="teach1.pdf"><i class="fa fa-eye"></i> 查看</a>
+                                </div>
+                            </div>
+
+                            <div class="file-item">
+                                <div class="file-icon">
+                                    <i class="fa fa-file-image-o"></i>
+                                </div>
+                                <div class="file-name">优秀教师证书.jpg</div>
+                                <div class="file-size">1.2 MB</div>
+                                <div class="file-action">
+                                    <a href="javascript:;" class="view-file" data-file="teach2.jpg"><i class="fa fa-eye"></i> 查看</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 执教经历项 2 -->
+            <div class="teaching-item">
+                <div class="teaching-header">
+                    <div class="teaching-title">第三中学 - 实习教师</div>
+                    <div class="teaching-meta">
+                        <div class="meta-item">
+                            <i class="fa fa-building-o"></i>
+                            <span>基础教学部</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fa fa-calendar"></i>
+                            <span>2018年03月 - 2018年08月</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fa fa-users"></i>
+                            <span>初三(2)班、初三(4)班</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="teaching-content">
+                    <div class="content-section">
+                        <div class="section-title">
+                            <i class="fa fa-book"></i>教授课程
+                        </div>
+                        <div class="section-content">
+                            初中数学
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <div class="section-title">
+                            <i class="fa fa-list-alt"></i>工作描述
+                        </div>
+                        <div class="section-content">
+                            协助指导教师完成教学工作，包括备课、授课和作业批改；组织课后辅导和答疑；参与班级管理和学生家访；协助组织数学兴趣小组活动。
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <div class="section-title">
+                            <i class="fa fa-trophy"></i>教学成果
+                        </div>
+                        <div class="section-content">
+                            <ul class="achievements-list">
+                                <li>协助指导的毕业班中考数学平均分提高15%</li>
+                                <li>参与编写的《中考数学复习指南》获得学校好评</li>
+                                <li>获得"优秀实习生"称号</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="content-section">
+                        <div class="section-title">
+                            <i class="fa fa-file-text-o"></i>证明文件
+                        </div>
+                        <div class="files-preview">
+                            <div class="file-item">
+                                <div class="file-icon">
+                                    <i class="fa fa-file-pdf-o"></i>
+                                </div>
+                                <div class="file-name">实习证明.pdf</div>
+                                <div class="file-size">258 KB</div>
+                                <div class="file-action">
+                                    <a href="javascript:;" class="view-file" data-file="teach3.pdf"><i class="fa fa-eye"></i> 查看</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="action-bar">
+            <button class="layui-btn layui-btn-primary" id="backBtn"><i class="fa fa-arrow-left"></i> 返回列表</button>
+            <button class="layui-btn" id="editBtn"><i class="fa fa-pencil"></i> 编辑执教经历</button>
+            <button class="layui-btn layui-btn-normal" id="printBtn"><i class="fa fa-print"></i> 打印</button>
+        </div>
+    </div>
+
+    <!-- 引入Layui JS -->
+    <script src="~/lib/layui2.9.14/layui.js"></script>
+
+    <script>
+        // 初始化Layui模块
+        layui.use(['element', 'layer'], function() {
+          var element = layui.element;
+          var layer = layui.layer;
+
+          // 查看文件
+          document.querySelectorAll('.view-file').forEach(function(link) {
+            link.addEventListener('click', function() {
+              var fileName = this.getAttribute('data-file');
+
+              // 模拟文件预览
+              layer.open({
+                type: 1,
+                title: '预览文件: ' + fileName,
+                area: ['80%', '80%'],
+                shade: 0.8,
+                content: `
+                  <div style="padding: 20px; text-align: center;">
+                    <div style="margin-bottom: 20px;">
+                      ${fileName.endsWith('.pdf') ?
+                        '<i class="fa fa-file-pdf-o" style="font-size: 80px; color: #FF5722;"></i>' :
+                        '<img src="https://picsum.photos/600/400" alt="文件预览" style="max-width: 100%; max-height: 400px; border: 1px solid #eee;">'
+                      }
+                    </div>
+                    <p>${fileName}</p>
+                    <p class="layui-form-mid layui-word-aux">此为文件预览效果，实际应用中会展示真实文件内容</p>
+                  </div>
+                `,
+                btn: ['下载文件', '关闭'],
+                yes: function(index) {
+                  layer.msg('开始下载文件: ' + fileName, {icon: 1});
+                  layer.close(index);
+                }
+              });
+            });
+          });
+
+          // 返回按钮事件
+          document.getElementById('backBtn').addEventListener('click', function() {
+            layer.confirm('确定要返回列表页吗？', function(index) {
+              layer.close(index);
+              layer.msg('返回个人经历列表', {icon: 1});
+              // 实际应用中跳转到列表页
+              // window.location.href = 'experiences-list.html';
+            });
+          });
+
+          // 编辑按钮事件
+          document.getElementById('editBtn').addEventListener('click', function() {
+            // 跳转到编辑页面
+            layer.msg('正在进入编辑页面', {icon: 1});
+            // 实际应用中跳转到编辑页
+            // window.location.href = 'edit-teaching-experience.html';
+          });
+
+          // 打印按钮事件
+          document.getElementById('printBtn').addEventListener('click', function() {
+            layer.confirm('确定要打印执教经历吗？', function(index) {
+              layer.close(index);
+              // 模拟打印操作
+              layer.msg('准备打印...', {icon: 1});
+              setTimeout(function() {
+                window.print();
+              }, 500);
+            });
+          });
+        });
+    </script>
+</body>
+</html>

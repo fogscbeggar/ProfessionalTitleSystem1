@@ -1,0 +1,351 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "学校管理";
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学院管理 - 系统设置</title>
+    <!-- 引入Layui CSS -->
+    <link rel="stylesheet" href="~/lib/layui2.9.14/css/layui.css">
+    <!-- 引入Layui JS -->
+    <script src="layui2.9.14/layui.js"></script>
+    <style>
+        .container {
+            padding: 15px;
+        }
+
+        .layui-card {
+            margin-bottom: 15px;
+        }
+
+        .search-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .search-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .layui-table th, .layui-table td {
+            text-align: center;
+        }
+
+        .status-enabled {
+            color: #009688;
+        }
+
+        .status-disabled {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 页面标题 -->
+        <div class="layui-card">
+            <div class="layui-card-header">
+                <h2>学院管理</h2>
+            </div>
+            <div class="layui-card-body">
+                <p>管理各学院信息，包括新增、编辑、删除等操作</p>
+            </div>
+        </div>
+
+        <!-- 搜索和操作栏 -->
+        <div class="search-bar">
+            <div class="search-group">
+                <div class="layui-input-inline">
+                    <input type="text" name="keyword" placeholder="搜索学院名称" autocomplete="off" class="layui-input">
+                </div>
+                <div class="layui-input-inline">
+                    <select name="businessUnit">
+                        <option value="">所有事业部</option>
+                        <option value="BU001">信息技术事业部</option>
+                        <option value="BU002">金融服务事业部</option>
+                        <option value="BU003">智能制造事业部</option>
+                    </select>
+                </div>
+                <button class="layui-btn layui-btn-normal" data-type="search">
+                    <i class="layui-icon layui-icon-search"></i> 搜索
+                </button>
+                <button class="layui-btn layui-btn-primary" data-type="reset">
+                    <i class="layui-icon layui-icon-refresh"></i> 重置
+                </button>
+            </div>
+            <button class="layui-btn layui-btn-danger" data-type="add">
+                <i class="layui-icon layui-icon-add-1"></i> 新增学院
+            </button>
+        </div>
+
+        <!-- 数据表格 -->
+        <table class="layui-table" lay-size="sm" lay-filter="collegeTable">
+            <thead>
+                <tr>
+                    <th style="width: 60px;">ID</th>
+                    <th>学院名称</th>
+                    <th>所属事业部</th>
+                    <th>院长</th>
+                    <th>成立时间</th>
+                    <th>所属部门数</th>
+                    <th>状态</th>
+                    <th style="width: 160px;">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>COL001</td>
+                    <td>计算机学院</td>
+                    <td>信息技术事业部</td>
+                    <td>刘伟</td>
+                    <td>2020-09-01</td>
+                    <td>5</td>
+                    <td><span class="status-enabled">启用</span></td>
+                    <td>
+                        <button class="layui-btn layui-btn-xs" data-type="edit">编辑</button>
+                        <button class="layui-btn layui-btn-xs layui-btn-danger" data-type="delete">删除</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>COL002</td>
+                    <td>电子信息学院</td>
+                    <td>信息技术事业部</td>
+                    <td>陈明</td>
+                    <td>2021-03-15</td>
+                    <td>3</td>
+                    <td><span class="status-enabled">启用</span></td>
+                    <td>
+                        <button class="layui-btn layui-btn-xs" data-type="edit">编辑</button>
+                        <button class="layui-btn layui-btn-xs layui-btn-danger" data-type="delete">删除</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>COL003</td>
+                    <td>金融学院</td>
+                    <td>金融服务事业部</td>
+                    <td>赵丽</td>
+                    <td>2021-09-01</td>
+                    <td>4</td>
+                    <td><span class="status-enabled">启用</span></td>
+                    <td>
+                        <button class="layui-btn layui-btn-xs" data-type="edit">编辑</button>
+                        <button class="layui-btn layui-btn-xs layui-btn-danger" data-type="delete">删除</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- 分页 -->
+        <div class="layui-card">
+            <div class="layui-card-body">
+                <div id="pagination" style="text-align: right;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增/编辑学院弹窗 -->
+    <div id="collegeModal" style="display: none;">
+        <form class="layui-form" lay-filter="collegeForm">
+            <input type="hidden" name="id">
+            <div class="layui-form-item">
+                <label class="layui-form-label">学院名称</label>
+                <div class="layui-input-block">
+                    <input type="text" name="name" required lay-verify="required" placeholder="请输入学院名称" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">所属事业部</label>
+                <div class="layui-input-block">
+                    <select name="businessUnitId" required lay-verify="required">
+                        <option value="">请选择事业部</option>
+                        <option value="BU001">信息技术事业部</option>
+                        <option value="BU002">金融服务事业部</option>
+                        <option value="BU003">智能制造事业部</option>
+                    </select>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">院长</label>
+                <div class="layui-input-block">
+                    <input type="text" name="dean" required lay-verify="required" placeholder="请输入院长姓名" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">成立时间</label>
+                <div class="layui-input-block">
+                    <input type="date" name="establishDate" required lay-verify="required" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">状态</label>
+                <div class="layui-input-block">
+                    <select name="status" required lay-verify="required">
+                        <option value="1">启用</option>
+                        <option value="0">未启用</option>
+                    </select>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">描述</label>
+                <div class="layui-input-block">
+                    <textarea name="description" placeholder="请输入学院描述" class="layui-textarea"></textarea>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <div class="layui-input-block">
+                    <button class="layui-btn" lay-submit lay-filter="saveCollege">保存</button>
+                    <button type="button" class="layui-btn layui-btn-primary" id="closeModal">取消</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+
+    <script>
+        layui.use(['element', 'form', 'laypage', 'layer'], function() {
+          var element = layui.element;
+          var form = layui.form;
+          var laypage = layui.laypage;
+          var layer = layui.layer;
+
+          // 渲染分页
+          laypage.render({
+            elem: 'pagination'
+            ,count: 9 // 数据总数
+            ,limit: 3 // 每页显示条数
+            ,limits: [3, 5, 10]
+            ,layout: ['prev', 'page', 'next', 'count', 'limit', 'skip']
+            ,jump: function(obj, first) {
+              //obj包含了当前分页的所有参数
+              console.log('当前页: '+ obj.curr);
+              console.log('当前每页条数: '+ obj.limit);
+
+              //首次不执行
+              if(!first){
+                //执行实际分页查询
+              }
+            }
+          });
+
+          // 新增按钮点击事件
+          document.querySelector('[data-type="add"]').addEventListener('click', function() {
+            // 清空表单
+            form.val('collegeForm', {
+              "id": "",
+              "name": "",
+              "businessUnitId": "",
+              "dean": "",
+              "establishDate": "",
+              "status": "1",
+              "description": ""
+            });
+
+            // 打开弹窗
+            layer.open({
+              type: 1,
+              title: '新增学院',
+              content: document.getElementById('collegeModal'),
+              area: ['500px', 'auto'],
+              shade: 0.3
+            });
+          });
+
+          // 编辑按钮点击事件
+          document.querySelectorAll('[data-type="edit"]').forEach(btn => {
+            btn.addEventListener('click', function() {
+              // 获取当前行数据
+              var tr = this.closest('tr');
+              var id = tr.children[0].innerText;
+              var name = tr.children[1].innerText;
+              var businessUnit = tr.children[2].innerText;
+              var dean = tr.children[3].innerText;
+              var establishDate = tr.children[4].innerText;
+              var status = tr.children[6].innerText === '启用' ? '1' : '0';
+
+              // 转换事业部名称为ID
+              var businessUnitId = '';
+              switch(businessUnit) {
+                case '信息技术事业部': businessUnitId = 'BU001'; break;
+                case '金融服务事业部': businessUnitId = 'BU002'; break;
+                case '智能制造事业部': businessUnitId = 'BU003'; break;
+              }
+
+              // 填充表单
+              form.val('collegeForm', {
+                "id": id,
+                "name": name,
+                "businessUnitId": businessUnitId,
+                "dean": dean,
+                "establishDate": establishDate,
+                "status": status,
+                "description": ""
+              });
+
+              // 打开弹窗
+              layer.open({
+                type: 1,
+                title: '编辑学院',
+                content: document.getElementById('collegeModal'),
+                area: ['500px', 'auto'],
+                shade: 0.3
+              });
+            });
+          });
+
+          // 删除按钮点击事件
+          document.querySelectorAll('[data-type="delete"]').forEach(btn => {
+            btn.addEventListener('click', function() {
+              var name = this.closest('tr').children[1].innerText;
+
+              layer.confirm(`确定要删除"${name}"吗？`, {
+                title: '删除确认',
+                btn: ['确定', '取消']
+              }, function(index) {
+                // 执行删除操作
+                layer.close(index);
+                layer.msg('删除成功', {icon: 1});
+              });
+            });
+          });
+
+          // 关闭弹窗
+          document.getElementById('closeModal').addEventListener('click', function() {
+            layer.closeAll('page');
+          });
+
+          // 保存表单
+          form.on('submit(saveCollege)', function(data) {
+            console.log('保存数据:', data.field);
+
+            // 模拟保存操作
+            layer.closeAll('page');
+            layer.msg('保存成功', {icon: 1});
+            return false;
+          });
+
+          // 搜索按钮
+          document.querySelector('[data-type="search"]').addEventListener('click', function() {
+            var keyword = document.querySelector('input[name="keyword"]').value;
+            var businessUnit = document.querySelector('select[name="businessUnit"]').value;
+            layer.msg(`搜索关键词: ${keyword}, 事业部: ${businessUnit}`, {icon: 0});
+          });
+
+          // 重置按钮
+          document.querySelector('[data-type="reset"]').addEventListener('click', function() {
+            document.querySelector('input[name="keyword"]').value = '';
+            document.querySelector('select[name="businessUnit"]').value = '';
+            form.render('select'); // 重新渲染下拉框
+          });
+        });
+    </script>
+</body>
+</html>

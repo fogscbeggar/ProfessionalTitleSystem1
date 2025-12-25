@@ -1,0 +1,64 @@
+﻿@model MyFormFile
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Upload</title>
+</head>
+<body>
+    <form id="uploadForm" enctype="multipart/form-data" method="post">
+        <input type="file" id="fileInput" name="file" />
+        <button type="button" onclick="uploadFile()">Upload</button>
+    </form>
+
+    <div id="progressWrapper" style="display:none;">
+        <progress id="uploadProgress" value="0" max="100"></progress>
+        <span id="progressStatus"></span>
+    </div>
+
+    <script src="~/js/jquery.min.js"></script>
+    <script>
+        function uploadFile() {
+            var formData = new FormData();
+            var fileInput = document.getElementById('fileInput');
+            var file = fileInput.files[0];
+
+            if (file) {
+                formData.append('file', file);
+
+                $.ajax({
+                    url: '/Home/Upload',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    xhr: function () {
+                        var xhr = new window.XMLHttpRequest();
+                        xhr.upload.addEventListener('progress', function (evt) {
+                            if (evt.lengthComputable) {
+                                var percentComplete = (evt.loaded / evt.total) * 100;
+                                $('#uploadProgress').val(percentComplete);
+                                $('#progressStatus').text(Math.round(percentComplete) + '% uploaded');
+                            }
+                        }, false);
+
+                        return xhr;
+                    },
+                    success: function (response) {
+                        alert('File uploaded successfully!');
+                    },
+                    error: function (xhr, status, error) {
+                        alert('Error: ' + error);
+                    }
+                });
+            } else {
+                alert('Please select a file to upload.');
+            }
+        }
+    </script>
+</body>
+</html>

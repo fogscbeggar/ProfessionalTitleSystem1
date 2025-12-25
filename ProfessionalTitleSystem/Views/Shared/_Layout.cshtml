@@ -1,0 +1,289 @@
+﻿@{
+}
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<title>@ViewData["Title"]--职称评定系统</title>
+    <meta http-equiv="Cache-Control" content="no-siteapp" />
+
+    <link rel="shortcut icon" href="~/img/favicon.png" type="image/x-icon" />
+    <link rel="stylesheet" href="~/css/font.css">
+    <link rel="stylesheet" href="~/css/xadmin.css">
+    <script type="text/javascript" src="~/js/jquery.min.js"></script>
+    <script src="~/lib/layui/layui.js" charset="utf-8"></script>
+    <script type="text/javascript" src="~/js/xadmin.js"></script>
+	<script src="js/datetime.js" type="text/javascript" charset="utf-8"></script>
+	<link rel="stylesheet" type="text/css" href="~/iconfont/iconfont.css"/>
+</head>
+<body>
+    <!-- 顶部开始 -->
+    <div class="container">
+        <div class="logo"><a href="/Home/Index"><img src="~/img/loginLogo.jpg"></a></div>
+        <!--<div class="left_open">
+            <i title="展开左侧栏" class="iconfont">&#xe699;</i>
+        </div>-->
+        
+        <ul class="layui-nav right" lay-filter="">
+          <li class="layui-nav-item" id="date">
+           	
+          </li>
+          <li class="layui-nav-item">
+                |&nbsp;<img src="@(string.IsNullOrEmpty(User.FindFirst("Headpic").Value) ? "/img/headpic.jpg" : "/" + User.FindFirst("Headpic").Value)" width="28" />&nbsp;欢迎您，@User.FindFirst("RealName")?.Value
+          </li>
+          <li class="layui-nav-item" style="cursor:pointer;" id="exit">
+          	|&nbsp;退出
+          </li>
+        </ul>
+        
+    </div>
+    <!-- 顶部结束 -->
+    <!-- 中部开始 -->
+     <!-- 左侧菜单开始 -->
+    <div class="left-nav">
+      <div id="side-nav">
+        <ul id="nav">
+            <li>
+                <a href="javascript:;">
+                    <i class="iconfont icon-wenjianguanli-ziyuanwenjian"></i>
+                    <cite>申报管理</cite>
+                    <i class="iconfont nav_right">&#xe697;</i>
+                </a>
+                <ul class="sub-menu">
+                    <li>
+                        <a _href="/Home/Apply">
+                            <i class="iconfont">&#xe6a7;</i>
+                            <cite>我的申报</cite>
+                            
+                        </a>
+                    </li >
+                    <li>
+                        <a _href="/Home/Recycle">
+                            <i class="iconfont">&#xe6a7;</i>
+                            <cite>废弃申报</cite>
+                            
+                        </a>
+                    </li>
+                </ul>
+            </li>
+            <li>
+                <a href="javascript:;">
+                    <i class="iconfont icon-wenjiantianjia"></i>
+                    <cite>新增申报</cite>
+                    <i class="iconfont nav_right">&#xe697;</i>
+                </a>
+                <ul class="sub-menu">
+                    <li>
+                        <a _href="/Declaration">
+                            <i class="iconfont">&#xe6a7;</i>
+                            <cite>申报条件</cite>
+                        </a>
+                    </li >
+                    <li>
+                        <a _href="/Home/Skill">
+                            <i class="iconfont">&#xe6a7;</i>
+                            <cite>教研能力考评</cite>
+                        </a>
+                    </li >
+                    <li>
+                        <a _href="/Home/Teach">
+                            <i class="iconfont">&#xe6a7;</i>
+                            <cite>教学综合考评</cite>
+                        </a>
+                    </li >
+                </ul>
+            </li>
+            <li>
+                <a _href="/Home/Me">
+                    <i class="iconfont icon-gerenxinxi1"></i>
+                    <cite>个人信息</cite>
+                </a>
+            </li>
+            <li>
+                <a _href="/Home/Book">
+                    <i class="iconfont icon-gerenxinxi"></i>
+                    <cite>我的证书</cite>
+                </a>
+            </li>
+            <li>
+                <a _href="/Notice">
+                    <i class="iconfont icon-xiaoxi1"></i>
+                    <cite>我的消息</cite>
+                </a>
+            </li>
+                @if (User.Identity.IsAuthenticated)
+                {
+                    @if (User?.FindFirst("UserType") != null && User?.FindFirst("UserType").Value == "管理员")
+                    {
+                        <hr class="layui-divider">
+                        <li>
+                            <a href="javascript:;">
+                                <i class="iconfont icon-xiaoxi1"></i>
+                                <cite>职称申报</cite>
+                                <i class="iconfont nav_right">&#xe6a7;</i>
+                            </a>
+                            <ul class="sub-menu">
+                                <li>
+                                    <a _href="/Admin/WaitReview">
+                                        <i class="iconfont">&#xe6a7;</i>
+                                        <cite>待审职称</cite>
+
+                                    </a>
+                                </li>
+                                <li>
+                                    <a _href="/Admin/WaitReview">
+                                        <i class="iconfont">&#xe6a7;</i>
+                                        <cite>已审职称</cite>
+
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li>
+                            <a _href="/Admin/Notice">
+                                <i class="iconfont icon-xiaoxi1"></i>
+                                <cite>公告管理</cite>
+                            </a>
+                        </li>
+                        <li>
+                            <a _href="/Teacher">
+                                <i class="iconfont icon-xiaoxi1"></i>
+                                <cite>教师管理</cite>
+                            </a>
+                        </li>
+                        <li>
+                            <a _href="/Admin/Certificate">
+                                <i class="iconfont icon-xiaoxi1"></i>
+                                <cite>证书管理</cite>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="javascript:;">
+                                <i class="iconfont icon-xiaoxi1"></i>
+                                <cite>系统设置</cite>
+                                <i class="iconfont nav_right">&#xe697;</i>
+                            </a>
+                            <ul class="sub-menu">
+                                <li>
+                                    <a _href="/Settings/Site">
+                                        <i class="iconfont">&#xe6a7;</i>
+                                        <cite>网站设置</cite>
+
+                                    </a>
+                                </li>
+                                <li>
+                                    <a _href="/Settings/BusinessDept">
+                                        <i class="iconfont">&#xe6a7;</i>
+                                        <cite>事业部管理</cite>
+
+                                    </a>
+                                </li>
+                                <li>
+                                    <a _href="/Settings/School">
+                                        <i class="iconfont">&#xe6a7;</i>
+                                        <cite>学院管理</cite>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a _href="/Settings/Dept">
+                                        <i class="iconfont">&#xe6a7;</i>
+                                        <cite>部门管理</cite>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a _href="/Settings/Poster">
+                                        <i class="iconfont">&#xe6a7;</i>
+                                        <cite>岗位管理</cite>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a _href="/Settings/Level">
+                                        <i class="iconfont">&#xe6a7;</i>
+                                        <cite>职称管理</cite>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li>
+                            <a _href="/Backup">
+                                <i class="iconfont icon-xiaoxi1"></i>
+                                <cite>备份数据库</cite>
+                            </a>
+                        </li>
+
+                    }
+                }
+            </ul>
+      </div>
+    </div>
+    <!-- <div class="x-slide_left"></div> -->
+    <!-- 左侧菜单结束 -->
+    <!-- 右侧主体开始 -->
+    <div class="page-content">
+        <div class="layui-tab tab" lay-filter="xbs_tab" lay-allowclose="false">
+          <ul class="layui-tab-title" style="border-bottom: 1px solid #c5c7cd;">
+            <li class="home"><i class="layui-icon">&#xe68e;</i>我的桌面</li>
+          </ul>
+          <div class="layui-tab-content">
+            <div class="layui-tab-item layui-show">
+                    @RenderBody()
+            </div>
+          </div>
+        </div>
+    </div>
+    <div class="page-content-bg"></div>
+    <!-- 右侧主体结束 -->
+    <!-- 中部结束 -->
+    <!-- 底部开始 -->
+    
+    <!-- 底部结束 -->
+    <script>
+        $(function(){
+            $("#exit").click(function(){
+
+                // 带询问按钮的消息提示
+                layer.msg('确定要执行此操作吗？', {
+                    icon: 3, // 疑问图标
+                    btn: ['确定', '取消'], // 按钮组
+                    yes: function(index) { // 点击“确定”按钮的回调
+                        // 执行确认后的逻辑（如删除数据、提交表单等）
+                        layer.close(index); // 关闭当前询问消息
+                        $.get("/Login/Logout",function(d){
+                        let jsonObj=JSON.parse(d);
+                        console.log(jsonObj.stat);
+                        if(jsonObj.stat){
+                            layer.msg("退出系统成功！",{ icon: 1, time: 2000 , shade: 0.3 , shadeClose: true }, function(){
+                                location.href="/Login";
+                            });
+                        }else{
+                            layer.msg("退出失败！",{ icon: 2, time: 2000 , shade: 0.3 , shadeClose: true }, function(){
+                                
+                            });
+                            }
+                        })
+                    },
+                    shade:0.3,
+                    shadeClose: true,
+                    time:0
+                });
+
+                // if(confirm("确定退出系统吗？")){
+                //     $.get("/Login/Logout",function(d){
+                //         let jsonObj=JSON.parse(d);
+                //         console.log(jsonObj.stat);
+                //         if(jsonObj.stat){
+                //             layer.msg("退出系统成功！",{ icon: 1, time: 2000 , shade: 0.3 , shadeClose: true }, function(){
+                //                 location.href="/Login";
+                //             });
+                //         }else{
+                //             layer.msg("退出失败！",{ icon: 2, time: 2000 , shade: 0.3 , shadeClose: true }, function(){
+                                
+                //             });
+                //         }
+                //     })
+                // }
+            })
+        })
+    </script>
+</body>
+</html>

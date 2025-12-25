@@ -1,0 +1,1013 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "研发能力";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/lib/layui2.9.14/css/layui.css">
+    <style>
+        body {
+            background-color: #f2f3f5;
+            padding: 20px;
+        }
+
+        .layui-card {
+            border-radius: 8px;
+            box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .layui-card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #f6f6f6;
+            padding: 15px 20px;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .layui-card-body {
+            padding: 20px;
+        }
+
+        .table-toolbar {
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .layui-btn {
+            transition: all 0.2s;
+        }
+
+            .layui-btn:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            }
+
+        .layui-table {
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+            .layui-table th {
+                background-color: #f8f8f8;
+                font-weight: 500;
+            }
+
+            .layui-table tr:hover {
+                background-color: #fafafa;
+            }
+
+        .layui-layer-title {
+            background-color: #1E9FFF;
+            color: #fff;
+            border-bottom: none;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .layui-form-label {
+            width: 100px;
+        }
+
+        .layui-input-block {
+            margin-left: 130px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .action-btn {
+            padding: 0 8px;
+            height: 28px;
+            line-height: 28px;
+            font-size: 12px;
+        }
+
+        .form-container {
+            width: 90%;
+            margin: 50px auto;
+        }
+
+        .form-row {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .form-item {
+            flex: 1;
+            margin-right: 20px;
+        }
+
+            .form-item:last-child {
+                margin-right: 0;
+            }
+
+        .select-box {
+            margin-bottom: 10px;
+        }
+
+        .upload-box {
+            border: 1px dashed #e6e6e6;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+            .upload-box:hover {
+                border-color: #1E9FFF;
+            }
+
+        .score-tip {
+            color: #ff5722;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        /* 动画效果 */
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .layui-table, .layui-card {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .layui-container {
+            width: auto;
+        }
+
+        h3 {
+            padding: 20px 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <form class="layui-form" action="">
+            <div class="form-row">
+                <div class="form-item">
+                    <div class="select-box">
+                        <label class="layui-form-label">教资</label>
+                        <div class="layui-input-block">
+                            <select name="teachingQualification" lay-verify="required">
+                                <option value="高中教资">高中教资</option>
+                                <option value="初中教资">初中教资</option>
+                                <option value="小学教资">小学教资</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="upload-box" id="teachingQualificationUpload">
+                        <i class="layui-icon layui-icon-upload"></i>
+                        <p>上传附件</p>
+                        <p>请上传PDF文件≤1.5M</p>
+                        <input type="file" name="teachingQualificationFile" style="display: none;" accept=".pdf">
+                    </div>
+                    <div class="score-tip">取得中专以上教资加3分，得分3分。</div>
+                </div>
+
+                <div class="form-item">
+                    <div class="select-box">
+                        <label class="layui-form-label">助理职称</label>
+                        <div class="layui-input-block">
+                            <select name="assistantTitle" lay-verify="required">
+                                <option value="有">有</option>
+                                <option value="无">无</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="upload-box" id="assistantTitleUpload">
+                        <i class="layui-icon layui-icon-upload"></i>
+                        <p>上传附件</p>
+                        <p>请上传PDF文件≤1.5M</p>
+                        <input type="file" name="assistantTitleFile" style="display: none;" accept=".pdf">
+                    </div>
+                </div>
+
+                <div class="form-item">
+                    <div class="select-box">
+                        <label class="layui-form-label">普通话水平</label>
+                        <div class="layui-input-block">
+                            <select name="mandarinLevel" lay-verify="required">
+                                <option value="一甲">一甲</option>
+                                <option value="一乙">一乙</option>
+                                <option value="二甲">二甲</option>
+                                <option value="二乙">二乙</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="upload-box" id="mandarinLevelUpload">
+                        <i class="layui-icon layui-icon-upload"></i>
+                        <p>上传附件</p>
+                        <p>请上传PDF文件≤1.5M</p>
+                        <input type="file" name="mandarinLevelFile" style="display: none;" accept=".pdf">
+                    </div>
+                </div>
+
+                <div class="form-item">
+                    <div class="select-box">
+                        <label class="layui-form-label">英语水平</label>
+                        <div class="layui-input-block">
+                            <select name="englishLevel" lay-verify="required">
+                                <option value="四级/等同于四级">四级/等同于四级</option>
+                                <option value="六级/等同于六级">六级/等同于六级</option>
+                                <option value="专业四级">专业四级</option>
+                                <option value="专业八级">专业八级</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="upload-box" id="englishLevelUpload">
+                        <i class="layui-icon layui-icon-upload"></i>
+                        <p>上传附件</p>
+                        <p>请上传PDF文件≤1.5M</p>
+                        <input type="file" name="englishLevelFile" style="display: none;" accept=".pdf">
+                    </div>
+                    <div class="score-tip">四级加3分，六级加5分，得分5分。</div>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <div class="layui-input-block">
+                    <button class="layui-btn" lay-submit lay-filter="formSubmit">提交</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="layui-container">
+        <div class="layui-row">
+            <div class="layui-col-md12">
+                <h3>综合评价（满分：20分；得分：20分）</h3>
+
+                <!-- 年教学工作量模块 -->
+                <div class="layui-card">
+                    <div class="layui-card-header">年教学工作量 <span style="color: #FF5722;">最后一年的教学工作量，完成基本工作量80%以上得10分，60%-80%得8分，60%以下得5分，未按照既定教学计划按时上课不得分，得分10分。</span></div>
+                    <div class="layui-card-body">
+                        <table class="layui-table" lay-size="sm" id="workloadTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 20px;">
+                                        <input type="checkbox" name="" lay-skin="primary" lay-filter="workloadAllChoose">
+                                    </th>
+                                    <th>序号</th>
+                                    <th>计划年度教学工作量</th>
+                                    <th>实际完成教学工作量</th>
+                                    <th>日期</th>
+                                    <th>完成率</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" name="" lay-skin="primary" data-id="1">
+                                    </td>
+                                    <td>1</td>
+                                    <td>720</td>
+                                    <td>720</td>
+                                    <td>2024.01.01-2024.05.07</td>
+                                    <td>100%</td>
+                                    <td>
+                                        <a class="layui-btn layui-btn-xs" lay-event="preview">预览</a>
+                                        <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="edit">编辑</a>
+                                        <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" name="" lay-skin="primary" data-id="2">
+                                    </td>
+                                    <td>2</td>
+                                    <td>720</td>
+                                    <td>720</td>
+                                    <td>2024.01.01-2024.05.07</td>
+                                    <td>100%</td>
+                                    <td>
+                                        <a class="layui-btn layui-btn-xs" lay-event="preview">预览</a>
+                                        <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="edit">编辑</a>
+                                        <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <button class="layui-btn layui-btn-danger layui-btn-xs" id="batchDelWorkload">批量删除</button>
+                        <button class="layui-btn layui-btn-xs" id="addWorkload" style="float: right;">+ 添加证书信息</button>
+                    </div>
+                </div>
+
+                <!-- 年度学生成绩合格率模块 -->
+                <div class="layui-card" style="margin-top: 10px;">
+                    <div class="layui-card-header">年度学生成绩合格率 <span style="color: #FF5722;">最后一年的教授班级考试年度平均成绩，平均成绩：88分以上得10分，70分-88分得8分，60分-69分得6分，60分以下得2分。得分10分。</span></div>
+                    <div class="layui-card-body">
+                        <table class="layui-table" lay-size="sm" id="scoreTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 20px;">
+                                        <input type="checkbox" name="" lay-skin="primary" lay-filter="scoreAllChoose">
+                                    </th>
+                                    <th>序号</th>
+                                    <th>班级</th>
+                                    <th>平均成绩</th>
+                                    <th>班主任</th>
+                                    <th>时段</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" name="" lay-skin="primary" data-id="1">
+                                    </td>
+                                    <td>1</td>
+                                    <td>24春·美术设计与制作1班</td>
+                                    <td>100</td>
+                                    <td>叶凡</td>
+                                    <td>2024年-2025年第二学期</td>
+                                    <td>
+                                        <a class="layui-btn layui-btn-xs" lay-event="preview">预览</a>
+                                        <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="edit">编辑</a>
+                                        <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" name="" lay-skin="primary" data-id="2">
+                                    </td>
+                                    <td>2</td>
+                                    <td>24春·美术设计与制作1班</td>
+                                    <td>100</td>
+                                    <td>叶凡</td>
+                                    <td>2024年-2025年第二学期</td>
+                                    <td>
+                                        <a class="layui-btn layui-btn-xs" lay-event="preview">预览</a>
+                                        <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="edit">编辑</a>
+                                        <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <button class="layui-btn layui-btn-danger layui-btn-xs" id="batchDelScore">批量删除</button>
+                        <button class="layui-btn layui-btn-xs" id="addScore" style="float: right;">+ 添加证书信息</button>
+                    </div>
+                </div>
+
+                <!-- 年度学评模块 -->
+                <div class="layui-card" style="margin-top: 10px;">
+                    <div class="layui-card-header">年度学评 <span style="color: #FF5722;">最后一年的所授课程年度平均满意度分数×20分。得分20分。</span></div>
+                    <div class="layui-card-body">
+                        <table class="layui-table" lay-size="sm">
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>授课班级</th>
+                                    <th>班主任</th>
+                                    <th>满意度调查时间</th>
+                                    <th>分数</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>24春·美术设计与制作1班</td>
+                                    <td>叶凡</td>
+                                    <td>2025.01.07</td>
+                                    <td>100</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>23春·电商新媒体设计2班</td>
+                                    <td>叶凡</td>
+                                    <td>2025.03.15</td>
+                                    <td>99.99</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 在线平台使用模块 -->
+                <div class="layui-card" style="margin-top: 10px;">
+                    <div class="layui-card-header">在线平台使用 <span style="color: #FF5722;">完成本年度所授课程视频录制80%以上得10分，60%-80%得8分，50%-60%得5分，低于50%不得分。得分10分。</span></div>
+                    <div class="layui-card-body">
+                        <table class="layui-table" lay-size="sm" id="platformTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 20px;">
+                                        <input type="checkbox" name="" lay-skin="primary" lay-filter="platformAllChoose">
+                                    </th>
+                                    <th>序号</th>
+                                    <th>名称</th>
+                                    <th>计划课时</th>
+                                    <th>已录制课时</th>
+                                    <th>完成率</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" name="" lay-skin="primary" data-id="1">
+                                    </td>
+                                    <td>1</td>
+                                    <td>平面设计综合实训</td>
+                                    <td>72</td>
+                                    <td>72</td>
+                                    <td>100%</td>
+                                    <td>
+                                        <a class="layui-btn layui-btn-xs" lay-event="preview">预览</a>
+                                        <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="edit">编辑</a>
+                                        <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" name="" lay-skin="primary" data-id="2">
+                                    </td>
+                                    <td>2</td>
+                                    <td>平面设计综合实训</td>
+                                    <td>72</td>
+                                    <td>72</td>
+                                    <td>100%</td>
+                                    <td>
+                                        <a class="layui-btn layui-btn-xs" lay-event="preview">预览</a>
+                                        <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="edit">编辑</a>
+                                        <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <button class="layui-btn layui-btn-danger layui-btn-xs" id="batchDelPlatform">批量删除</button>
+                        <button class="layui-btn layui-btn-xs" id="addPlatform" style="float: right;">+ 添加证书信息</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="layui-container">
+        <h3>教学能力及教学态度（满分：40分；得分：39分）</h3>
+
+        <!-- 随堂听课模块 -->
+        <div class="layui-card">
+            <div class="layui-card-header">
+                随堂听课 <span style="color: #999; font-size: 12px;">去掉最高分和最低分，取平局分×10%，满分10分。得分9分。</span>
+            </div>
+            <div class="layui-card-body">
+                <table class="layui-table" lay-size="sm" id="randomListTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 20px;">
+                                <input type="checkbox" name="" lay-skin="primary" lay-filter="randomListAllChoose">
+                            </th>
+                            <th>序号</th>
+                            <th>课程科目</th>
+                            <th>课程内容</th>
+                            <th>授课日期</th>
+                            <th>时间</th>
+                            <th>评课人</th>
+                            <th>得分</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <input type="checkbox" name="" lay-skin="primary" data-id="1">
+                            </td>
+                            <td>1</td>
+                            <td>平面设计综合实训</td>
+                            <td>爱上披萨DM设计</td>
+                            <td>2025.06.28</td>
+                            <td>09:30-10:15</td>
+                            <td>韩立</td>
+                            <td>98</td>
+                            <td>
+                                <a class="layui-btn layui-btn-xs" lay-event="preview">预览</a>
+                                <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="edit">编辑</a>
+                                <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <input type="checkbox" name="" lay-skin="primary" data-id="2">
+                            </td>
+                            <td>2</td>
+                            <td>平面设计综合实训</td>
+                            <td>爱上披萨DM设计</td>
+                            <td>2025.06.28</td>
+                            <td>09:30-10:15</td>
+                            <td>王林</td>
+                            <td>100%</td>
+                            <td>
+                                <a class="layui-btn layui-btn-xs" lay-event="preview">预览</a>
+                                <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="edit">编辑</a>
+                                <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="layui-form">
+                    <button class="layui-btn layui-btn-danger layui-btn-xs" id="batchDelRandomList">批量删除</button>
+                    <button class="layui-btn layui-btn-xs" id="addRandomList" style="float: right;">+ 添加证书信息</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 教师互评模块 -->
+        <div class="layui-card" style="margin-top: 10px;">
+            <div class="layui-card-header">
+                教师互评 <span style="color: #999; font-size: 12px;">去掉最高分和最低分，取平局分×10%，满分10分。得分10分。</span>
+            </div>
+            <div class="layui-card-body">
+                <table class="layui-table" lay-size="sm" id="teacherMutualTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 20px;">
+                                <input type="checkbox" name="" lay-skin="primary" lay-filter="teacherMutualAllChoose">
+                            </th>
+                            <th>序号</th>
+                            <th>团队沟通协调能力(40分)</th>
+                            <th>专业水平和教学能力(40分)</th>
+                            <th>综合评价(20分)</th>
+                            <th>评分日期</th>
+                            <th>评分人</th>
+                            <th>得分</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <input type="checkbox" name="" lay-skin="primary" data-id="1">
+                            </td>
+                            <td>1</td>
+                            <td>40</td>
+                            <td>40</td>
+                            <td>18</td>
+                            <td>2025.06.28</td>
+                            <td>韩立</td>
+                            <td>10</td>
+                            <td>
+                                <a class="layui-btn layui-btn-xs" lay-event="preview">预览</a>
+                                <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="edit">编辑</a>
+                                <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <input type="checkbox" name="" lay-skin="primary" data-id="2">
+                            </td>
+                            <td>2</td>
+                            <td>40</td>
+                            <td>40</td>
+                            <td>20</td>
+                            <td>2025.06.28</td>
+                            <td>王林</td>
+                            <td>10</td>
+                            <td>
+                                <a class="layui-btn layui-btn-xs" lay-event="preview">预览</a>
+                                <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="edit">编辑</a>
+                                <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="layui-form">
+                    <button class="layui-btn layui-btn-danger layui-btn-xs" id="batchDelTeacherMutual">批量删除</button>
+                    <button class="layui-btn layui-btn-xs" id="addTeacherMutual" style="float: right;">+ 添加证书信息</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 领导评分模块 -->
+        <div class="layui-card" style="margin-top: 10px;">
+            <div class="layui-card-header">
+                领导评分 <span style="color: #999; font-size: 12px;">（评分领导不少于3人，取平均分，满分20分。得分20分。）</span>
+            </div>
+            <div class="layui-card-body">
+                <table class="layui-table" lay-size="sm" id="teacherMutualTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 20px;">
+                                <input type="checkbox" name="" lay-skin="primary" lay-filter="teacherMutualAllChoose">
+                            </th>
+                            <th>序号</th>
+                            <th>团队沟通协调能力(40分)</th>
+                            <th>专业水平和教学能力(40分)</th>
+                            <th>综合评价(20分)</th>
+                            <th>评分日期</th>
+                            <th>评分人</th>
+                            <th>得分</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <input type="checkbox" name="" lay-skin="primary" data-id="1">
+                            </td>
+                            <td>1</td>
+                            <td>40</td>
+                            <td>40</td>
+                            <td>18</td>
+                            <td>2025.06.28</td>
+                            <td>韩立</td>
+                            <td>10</td>
+                            <td>
+                                <a class="layui-btn layui-btn-xs" lay-event="preview">预览</a>
+                                <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="edit">编辑</a>
+                                <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <input type="checkbox" name="" lay-skin="primary" data-id="2">
+                            </td>
+                            <td>2</td>
+                            <td>40</td>
+                            <td>40</td>
+                            <td>20</td>
+                            <td>2025.06.28</td>
+                            <td>王林</td>
+                            <td>10</td>
+                            <td>
+                                <a class="layui-btn layui-btn-xs" lay-event="preview">预览</a>
+                                <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="edit">编辑</a>
+                                <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="layui-form">
+                    <button class="layui-btn layui-btn-danger layui-btn-xs" id="batchDelTeacherMutual">批量删除</button>
+                    <button class="layui-btn layui-btn-xs" id="addTeacherMutual" style="float: right;">+ 添加证书信息</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="layui-container">
+        <h3>工作综合素质（满分：10分；得分：10分）</h3>
+
+        <!-- 工作综合素质模块 -->
+        <div class="layui-card">
+            <div class="layui-card-body">
+                <table class="layui-table" lay-size="sm" id="randomListTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 20px;">
+                                <input type="checkbox" name="" lay-skin="primary" lay-filter="randomListAllChoose">
+                            </th>
+                            <th>序号</th>
+                            <th>课程科目</th>
+                            <th>课程内容</th>
+                            <th>授课日期</th>
+                            <th>时间</th>
+                            <th>评课人</th>
+                            <th>得分</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <input type="checkbox" name="" lay-skin="primary" data-id="1">
+                            </td>
+                            <td>1</td>
+                            <td>平面设计综合实训</td>
+                            <td>爱上披萨DM设计</td>
+                            <td>2025.06.28</td>
+                            <td>09:30-10:15</td>
+                            <td>韩立</td>
+                            <td>98</td>
+                            <td>
+                                <a class="layui-btn layui-btn-xs" lay-event="preview">预览</a>
+                                <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="edit">编辑</a>
+                                <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <input type="checkbox" name="" lay-skin="primary" data-id="2">
+                            </td>
+                            <td>2</td>
+                            <td>平面设计综合实训</td>
+                            <td>爱上披萨DM设计</td>
+                            <td>2025.06.28</td>
+                            <td>09:30-10:15</td>
+                            <td>王林</td>
+                            <td>100%</td>
+                            <td>
+                                <a class="layui-btn layui-btn-xs" lay-event="preview">预览</a>
+                                <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="edit">编辑</a>
+                                <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="layui-form">
+                    <button class="layui-btn layui-btn-danger layui-btn-xs" id="batchDelRandomList">批量删除</button>
+                    <button class="layui-btn layui-btn-xs" id="addRandomList" style="float: right;">+ 添加证书信息</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+    <script src="~/lib/layui2.9.14/layui.js"></script>
+    <script>
+        layui.use(['form', 'layer', 'table'], function(){
+          var form = layui.form,
+              layer = layui.layer,
+              table = layui.table,
+              $=layui.jquery;
+
+          // 年教学工作量表格全选
+          form.on('checkbox(workloadAllChoose)', function(data){
+            var child = $("#workloadTable").find('tbody input[type="checkbox"]');
+            child.each(function(index, item){
+              item.checked = data.elem.checked;
+              form.render('checkbox');
+            });
+          });
+
+          // 年度学生成绩合格率表格全选
+          form.on('checkbox(scoreAllChoose)', function(data){
+            var child = $("#scoreTable").find('tbody input[type="checkbox"]');
+            child.each(function(index, item){
+              item.checked = data.elem.checked;
+              form.render('checkbox');
+            });
+          });
+
+          // 在线平台使用表格全选
+          form.on('checkbox(platformAllChoose)', function(data){
+            var child = $("#platformTable").find('tbody input[type="checkbox"]');
+            child.each(function(index, item){
+              item.checked = data.elem.checked;
+              form.render('checkbox');
+            });
+          });
+
+          // 为表格绑定事件（预览、编辑、删除）
+          table.on('tool(workloadTable)', function(obj){
+            var data = obj.data;
+            if(obj.event === 'preview'){
+              layer.msg('预览年教学工作量数据，ID：'+ data.id);
+            } else if(obj.event === 'edit'){
+              layer.msg('编辑年教学工作量数据，ID：'+ data.id);
+            } else if(obj.event === 'del'){
+              layer.confirm('确定删除这条数据？', function(index){
+                obj.del();
+                layer.close(index);
+              });
+            }
+          });
+
+          table.on('tool(scoreTable)', function(obj){
+            var data = obj.data;
+            if(obj.event === 'preview'){
+              layer.msg('预览年度学生成绩合格率数据，ID：'+ data.id);
+            } else if(obj.event === 'edit'){
+              layer.msg('编辑年度学生成绩合格率数据，ID：'+ data.id);
+            } else if(obj.event === 'del'){
+              layer.confirm('确定删除这条数据？', function(index){
+                obj.del();
+                layer.close(index);
+              });
+            }
+          });
+
+          table.on('tool(platformTable)', function(obj){
+            var data = obj.data;
+            if(obj.event === 'preview'){
+              layer.msg('预览在线平台使用数据，ID：'+ data.id);
+            } else if(obj.event === 'edit'){
+              layer.msg('编辑在线平台使用数据，ID：'+ data.id);
+            } else if(obj.event === 'del'){
+              layer.confirm('确定删除这条数据？', function(index){
+                obj.del();
+                layer.close(index);
+              });
+            }
+          });
+
+          // 批量删除年教学工作量
+          $('#batchDelWorkload').on('click', function(){
+            var checkStatus = form.checkStatus('workloadTable'),
+                data = checkStatus.data;
+            if(data.length === 0){
+              layer.msg('请选择要删除的数据');
+              return;
+            }
+            layer.confirm('确定删除选中的 '+ data.length +' 条数据？', function(index){
+              // 这里可以添加实际的删除逻辑，比如发送请求到后端
+              layer.msg('已删除选中的数据');
+              layer.close(index);
+            });
+          });
+
+          // 批量删除年度学生成绩合格率
+          $('#batchDelScore').on('click', function(){
+            var checkStatus = form.checkStatus('scoreTable'),
+                data = checkStatus.data;
+            if(data.length === 0){
+              layer.msg('请选择要删除的数据');
+              return;
+            }
+            layer.confirm('确定删除选中的 '+ data.length +' 条数据？', function(index){
+              layer.msg('已删除选中的数据');
+              layer.close(index);
+            });
+          });
+
+          // 批量删除在线平台使用
+          $('#batchDelPlatform').on('click', function(){
+            var checkStatus = form.checkStatus('platformTable'),
+                data = checkStatus.data;
+            if(data.length === 0){
+              layer.msg('请选择要删除的数据');
+              return;
+            }
+            layer.confirm('确定删除选中的 '+ data.length +' 条数据？', function(index){
+              layer.msg('已删除选中的数据');
+              layer.close(index);
+            });
+          });
+
+          // 添加年教学工作量
+          $('#addWorkload').on('click', function(){
+            layer.msg('添加年教学工作量数据');
+            // 这里可以弹出表单进行添加操作
+          });
+
+          // 添加年度学生成绩合格率
+          $('#addScore').on('click', function(){
+            layer.msg('添加年度学生成绩合格率数据');
+          });
+
+          // 添加在线平台使用
+          $('#addPlatform').on('click', function(){
+            layer.msg('添加在线平台使用数据');
+          });
+
+        // 随堂听课表格全选
+        form.on('checkbox(randomListAllChoose)', function(data){
+          var child = $("#randomListTable").find('tbody input[type="checkbox"]');
+          child.each(function(index, item){
+            item.checked = data.elem.checked;
+            form.render('checkbox');
+          });
+        });
+
+        // 教师互评表格全选
+        form.on('checkbox(teacherMutualAllChoose)', function(data){
+          var child = $("#teacherMutualTable").find('tbody input[type="checkbox"]');
+          child.each(function(index, item){
+            item.checked = data.elem.checked;
+            form.render('checkbox');
+          });
+        });
+
+        // 为随堂听课表格绑定事件（预览、编辑、删除）
+        table.on('tool(randomListTable)', function(obj){
+          var data = obj.data;
+          if(obj.event === 'preview'){
+            layer.msg('预览随堂听课数据，ID：'+ data.id);
+          } else if(obj.event === 'edit'){
+            layer.msg('编辑随堂听课数据，ID：'+ data.id);
+          } else if(obj.event === 'del'){
+            layer.confirm('确定删除这条数据？', function(index){
+              obj.del();
+              layer.close(index);
+            });
+          }
+        });
+
+        // 为教师互评表格绑定事件（预览、编辑、删除）
+        table.on('tool(teacherMutualTable)', function(obj){
+          var data = obj.data;
+          if(obj.event === 'preview'){
+            layer.msg('预览教师互评数据，ID：'+ data.id);
+          } else if(obj.event === 'edit'){
+            layer.msg('编辑教师互评数据，ID：'+ data.id);
+          } else if(obj.event === 'del'){
+            layer.confirm('确定删除这条数据？', function(index){
+              obj.del();
+              layer.close(index);
+            });
+          }
+        });
+
+        // 批量删除随堂听课数据
+        $('#batchDelRandomList').on('click', function(){
+          var checkStatus = form.checkStatus('randomListTable'),
+              data = checkStatus.data;
+          if(data.length === 0){
+            layer.msg('请选择要删除的数据');
+            return;
+          }
+          layer.confirm('确定删除选中的 '+ data.length +' 条数据？', function(index){
+            layer.msg('已删除选中的数据');
+            layer.close(index);
+          });
+        });
+
+        // 批量删除教师互评数据
+        $('#batchDelTeacherMutual').on('click', function(){
+          var checkStatus = form.checkStatus('teacherMutualTable'),
+              data = checkStatus.data;
+          if(data.length === 0){
+            layer.msg('请选择要删除的数据');
+            return;
+          }
+          layer.confirm('确定删除选中的 '+ data.length +' 条数据？', function(index){
+            layer.msg('已删除选中的数据');
+            layer.close(index);
+          });
+        });
+
+        // 添加随堂听课证书信息
+        $('#addRandomList').on('click', function(){
+          layer.msg('添加随堂听课证书信息');
+        });
+
+        // 添加教师互评证书信息
+        $('#addTeacherMutual').on('click', function(){
+          layer.msg('添加教师互评证书信息');
+        });
+
+        // 教资附件上传
+      upload.render({
+        elem: '#teachingQualificationUpload',
+        accept: 'file',
+        exts: 'pdf',
+        size: 1536,
+        done: function (res) {
+          layer.msg('教资附件上传成功');
+        }
+      });
+
+      // 助理职称附件上传
+      upload.render({
+        elem: '#assistantTitleUpload',
+        accept: 'file',
+        exts: 'pdf',
+        size: 1536,
+        done: function (res) {
+          layer.msg('助理职称附件上传成功');
+        }
+      });
+
+      // 普通话水平附件上传
+      upload.render({
+        elem: '#mandarinLevelUpload',
+        accept: 'file',
+        exts: 'pdf',
+        size: 1536,
+        done: function (res) {
+          layer.msg('普通话水平附件上传成功');
+        }
+      });
+
+      // 英语水平附件上传
+      upload.render({
+        elem: '#englishLevelUpload',
+        accept: 'file',
+        exts: 'pdf',
+        size: 1536,
+        done: function (res) {
+          layer.msg('英语水平附件上传成功');
+        }
+      });
+
+      // 表单提交
+      form.on('submit(formSubmit)', function (data) {
+        console.log(data.field);
+        layer.msg('表单提交成功');
+        return false;
+      });
+
+        });
+    </script>
+</body>
+</html>
